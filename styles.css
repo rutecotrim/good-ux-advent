@@ -2,7 +2,7 @@
   --wine-950:#2c0713; --wine-900:#3a0a1a; --wine-800:#4d0e23; --wine-700:#5e1429; --wine-600:#74203a;
   --ivory:#f8f1e4; --ivory-2:#efe4d0; --beige:#e3d3b8; --beige-2:#cdb894;
   --gold:#d9b878; --gold-hi:#f1dba4; --gold-lo:#a98443;
-  --serif:'Cormorant Garamond','Playfair Display',Georgia,'Times New Roman',serif;
+  --serif:'Bodoni Moda','Bodoni 72','Playfair Display',Georgia,serif;
   --sans:'Roboto','Helvetica Neue',Arial,sans-serif;
   --ease:cubic-bezier(.45,0,.15,1);
 }
@@ -150,7 +150,6 @@ main{padding:28px 16px 12px}
 .ghost{margin-top:10px;font-size:16px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);padding:12px 22px;border:1px solid rgba(217,184,120,.55);border-radius:99px;background:rgba(217,184,120,.06);cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .2s}
 .ghost:hover{background:rgba(217,184,120,.16);border-color:var(--gold-hi);color:var(--gold-hi)}
 .ghost:active{transform:scale(.97)}
-footer{text-align:center;padding:56px 20px 64px}
 .foot-line{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--gold)}
 .foot-line span{font-style:normal;opacity:.8;margin:0 6px}
 .foot-small{font-size:16px;letter-spacing:.06em;color:rgba(227,211,184,.8);margin-top:10px}
@@ -317,7 +316,6 @@ footer{text-align:center;padding:56px 20px 64px}
 #hero3d{position:absolute;top:0;left:0;width:100%;height:420px;pointer-events:none;z-index:1}
 /* door 24: the 3D star replaces the flat medal */
 .gift.has3d.final .medal{display:none}
-.sub{margin-bottom:64px!important}
 
 /* the gift canvas is larger than the stage so the burst is never cut off (must come after the earlier canvas rules) */
 .gift.has3d .stage canvas{inset:auto;left:-110px;top:-90px;width:calc(100% + 220px);height:calc(100% + 110px)}
@@ -357,7 +355,6 @@ body,.track,.track span,.cav-n,.seal b,.learn-s,.prog,#progressTxt{font-variant-
 .gift-extra{margin-top:12px}
 .gift-extra .ghost{margin-top:0;width:100%;min-height:46px}
 .nav-t{display:inline!important}
-.reveal.tall{position:relative;top:auto}
 
 /* ---------- audit fixes ---------- */
 html,body{overflow-x:clip}                         /* the oversized gift canvas must never cause sideways scrolling */
@@ -442,3 +439,58 @@ html[data-theme="hc"] .gift .stage{filter:none}
 .learn-s{text-wrap:balance}
 .learn-k{display:flex;align-items:center;gap:10px}
 .learn-k .bulb{flex:none}
+
+/* ============ editorial pass ============ */
+/* headline lettering: a hand-drawn italic serif, used only for "Good UX" */
+.h-big{font-family:var(--serif);font-style:italic;font-weight:500;text-transform:none;font-size:clamp(76px,14vw,176px);line-height:1.12;letter-spacing:-.015em;margin-top:0;padding:0 .12em .06em}
+.gift.final .wish{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(52px,6vw,68px);line-height:1.15;padding:0 .08em}
+.gift.final .wish em{font-family:var(--serif);font-size:.5em}
+.sub{margin-top:10px}
+/* settings live at the top of the page and scroll away, so they never cover a wish */
+.toggles{position:absolute}
+/* progress sits with the calendar, where it is useful */
+.progress{max-width:460px;margin:6px auto 58px;padding:0;text-align:center}
+.progress p{margin:0 0 12px}
+.progress .bar{margin:0 auto}
+.tidy{text-align:center;margin-top:44px}
+[hidden]{display:none!important}
+/* the open door whose wish is on the card */
+.slot.current .cavity{outline:3px solid #fff6df;outline-offset:-3px;border-radius:4px;box-shadow:none}
+html[data-theme="hc"] .slot.current .cavity{outline-color:var(--hc-y)}
+.grid.gl .slot.next .door{cursor:pointer}
+/* card rhythm */
+.track{letter-spacing:.18em}.track span{letter-spacing:inherit}
+.gift .note{margin-top:4px}
+.learn{padding:20px 22px 22px;margin-top:24px}
+.learn-t{font-size:24px}
+.learn-try{margin-top:18px;padding-top:16px;border-top:1px solid rgba(169,132,67,.45)}
+.try-k{font-weight:700;color:var(--wine-700);margin-bottom:4px;font-size:16px}
+.try-b{font-size:16px;line-height:1.65;color:#4a3036;text-wrap:pretty}
+.gift.final .try-k{color:var(--gold-hi)}.gift.final .try-b{color:var(--beige)}
+html[data-theme="hc"] .try-k{color:var(--hc-y)!important}html[data-theme="hc"] .try-b{color:#fff!important}
+.gift-nav{border-top:0;padding-top:0;margin-top:24px}
+.gift.again .gift-text.in{animation-delay:.12s;animation-duration:.45s}
+@media (min-width:1181px){.stage{height:236px}}
+@media (max-width:560px){
+  .eyebrow{flex-direction:column;gap:2px;letter-spacing:.2em;margin-bottom:20px}
+  .eyebrow i{display:none}
+  .progress{margin-bottom:26px;padding:0 12px}
+  .learn{padding:18px 16px}
+}
+
+/* one pairing: Bodoni Moda for display and voice, Roboto for reading. Bodoni runs wider than Cormorant, so sizes step down */
+.h-big{font-size:clamp(60px,13vw,168px)}
+.h-top{font-size:clamp(20px,3.4vw,34px);letter-spacing:0;line-height:1.3}
+.sub{font-size:clamp(17px,2vw,21px);margin-bottom:24px;max-width:40ch}
+.progress p{font-size:18px}
+.lead{font-size:19px}
+.gift .wish{font-weight:500;font-size:clamp(27px,3.1vw,36px);line-height:1.18;letter-spacing:-.01em;margin:10px 0 18px}
+.gift .wish em{font-weight:500}
+.gift.final .wish{font-size:clamp(46px,5vw,60px);letter-spacing:-.015em}
+.gift.final .wish em{font-weight:400}
+.learn-t{font-weight:600;font-size:20px;line-height:1.35}
+@media (min-width:561px) and (max-width:1180px){.reveal{max-width:600px}.gift .wish{font-size:36px}}
+@media (max-width:360px){.sound{padding:8px 12px}.track{letter-spacing:.1em}.gift{padding-left:18px;padding-right:18px}}
+.hero .sub{margin:8px auto 14px}
+@media (max-width:560px){.h-big{font-size:clamp(58px,19vw,92px)}.gift.final .wish em{font-size:22px}}
+@media (max-width:560px){.learn-t{font-size:18px}}
