@@ -175,18 +175,18 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
     if (!root) return;
     const dt = Math.min((now - (last || now)) / 1000, .05); last = now;
     if (mode === 'idle') {                 // closed gift, a slow turn
-      root.rotation.set(0, -.35 + Math.sin(now / 1800) * .25, 0);
+      root.rotation.set(0, -.35, 0);
       lid.position.set(0, 1, 0); lid.rotation.set(0, 0, 0); lid.scale.setScalar(1); lid.visible = true;
       glow.material.opacity = beam.material.opacity = 0; emit(dt, false);
     } else {
-      const t = (now - t0) / 1000;
+      const t = (now - t0) / 1000, calm = 1 - ease((t - 5.5) / 2.5);   // everything eases to a rest, then drawing stops
       const shake = t < .55 ? Math.sin(t * 60) * .03 * (t / .55) : 0;
-      root.rotation.set(0, -.35 + Math.sin(t * .9) * .12 + shake, shake * .6);
+      root.rotation.set(0, -.35 + Math.sin(t * .9) * .12 * calm + shake, shake * .6);
       const k = ease((t - .55) / .9);
       lid.position.set(k * 1.7, 1 + k * 1.5, k * .3); lid.rotation.set(k * .5, k * .6, -k * .9);
       lid.scale.setScalar(1 - ease((t - 1.2) / .8) * .9); lid.visible = lid.scale.x > .12;
       const g = ease((t - .6) / .5);
-      glow.material.opacity = g * (.8 + Math.sin(t * 4) * .1); beam.material.opacity = g * .12;
+      glow.material.opacity = g * (.8 + Math.sin(t * 4) * .1 * calm); beam.material.opacity = g * .12;
       emit(dt, t > .6 && t < 3.2);
       for (const b of burst) {                          // launched from inside the box, bottom-up
         const u = t - b.at;
@@ -206,7 +206,7 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
         icon.visible = t > 1;
         icon.position.set(0, 1.1 + k2 * 1.55, 0);
         icon.scale.setScalar(icon.userData.base * (.15 + k2 * .85));
-        icon.rotation.set(Math.sin(t * .9) * .08, Math.sin(t * .8) * .75, 0);   // sways to show it is solid
+        icon.rotation.set(Math.sin(t * .9) * .08 * calm, .3 + (Math.sin(t * .8) * .75 - .3) * calm, 0);   // sways to show it is solid
         iconGlow.position.copy(icon.position); iconGlow.material.opacity = k2 * .22;
         if (confetti) {
           confetti.visible = t > 1.9 && t < 8;
@@ -225,7 +225,7 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
     renderer.render(scene, camera);
   }
 
-  function loop(now) { raf = 0; if (reduce || !visible || document.hidden) return; draw(now); raf = requestAnimationFrame(loop); }
+  function loop(now) { raf = 0; if (reduce || !visible || document.hidden) return; draw(now); if (mode === 'open' && now - t0 < 8600) raf = requestAnimationFrame(loop); }
   const start = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }).observe(canvas);
   document.addEventListener('visibilitychange', start);
