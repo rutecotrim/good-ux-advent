@@ -243,6 +243,25 @@ footer{text-align:center;padding:56px 20px 64px}
   #dust{display:none}
 }
 
+/* ---------- festive decoration ---------- */
+.garland{position:absolute;top:0;left:0;width:100%;height:clamp(110px,12vw,170px);z-index:2;pointer-events:none;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.bauble{transform-box:fill-box;animation:swing 4.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.bauble{transform-origin:50% 0}
+@keyframes swing{0%,100%{rotate:-2.500deg}50%{rotate:2.500deg}}
+.hero{padding-top:clamp(100px,12vw,140px)}
+.lights{position:absolute;left:0;top:-26px;width:100%;height:auto;z-index:3;pointer-events:none;overflow:visible}
+.bulb{animation:twinkle 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px var(--c,#f1dba4))}
+@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+.bow-top{position:absolute;left:50%;top:-58px;translate:-50% 0;width:clamp(96px,13vw,150px);height:auto;z-index:4;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.4))}
+.holly{position:absolute;width:clamp(70px,10vw,124px);height:auto;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.h-tl{top:-22px;left:-26px;rotate:-14deg}
+.h-tr{top:-22px;right:-26px;scale:-1 1;rotate:-14deg}
+.h-bl{bottom:-26px;left:-26px;scale:1 -1;rotate:-14deg}
+.h-br{bottom:-26px;right:-26px;scale:-1 -1;rotate:-14deg}
+.cabinet::before,.cabinet::after{content:none}
+.foot-orn{display:block;width:min(320px,70%);height:auto;margin:0 auto 18px}
+@media (max-width:560px){.holly{width:56px}.h-tl,.h-tr{top:-18px}.h-tl,.h-bl{left:-12px}.h-tr,.h-br{right:-12px}}
+@media (prefers-reduced-motion:reduce){.bauble,.bulb{animation:none}}
 /* ---------- 3D gift stage ---------- */
 .stage{position:relative}
 .stage canvas{display:none}
@@ -256,3 +275,5 @@ footer{text-align:center;padding:56px 20px 64px}
 /* ---------- 3D hanging baubles ---------- */
 #hero3d{position:absolute;top:0;left:0;width:100%;height:clamp(460px,52vw,640px);pointer-events:none;z-index:1}
 @media (max-width:560px){#hero3d{height:420px}}
+/* door 24: the 3D star replaces the flat medal */
+.gift.has3d.final .medal{display:none}

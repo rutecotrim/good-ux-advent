@@ -31,7 +31,8 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
   const key = new THREE.DirectionalLight(0xfff0d0, 2.2); key.position.set(3, 6, 4); scene.add(key);
 
   const glowTex = glowTexture();
-  let root, lid, glow, beam, pts, raf = 0, t0 = 0, state = null;
+  let root, lid, glow, beam, pts, star, starGlow, confetti, cdata, final = false, raf = 0, t0 = 0, state = null;
+  const dummy = new THREE.Object3D();
 
   function size() {
     const w = canvas.clientWidth || 320, h = canvas.clientHeight || 230;
@@ -65,6 +66,32 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
     }
     bow.add(new THREE.Mesh(new THREE.SphereGeometry(.13, 20, 16), mRib));
     lid.add(bow); root.add(lid);
+
+    // door 24: a gold star rises out of the box, then confetti
+    final = tone === 'gold';
+    star = confetti = starGlow = null;
+    if (final) {
+      const sh = new THREE.Shape(), R = .62, r = .27;
+      for (let i = 0; i < 10; i++) {
+        const a = Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R;
+        i ? sh.lineTo(Math.cos(a) * rad, Math.sin(a) * rad) : sh.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      sh.closePath();
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: .16, bevelEnabled: true, bevelThickness: .06, bevelSize: .05, bevelSegments: 4 });
+      geo.center();
+      star = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xf1dba4, metalness: 1, roughness: .18, clearcoat: 1, emissive: 0x6a4a10, emissiveIntensity: .45 }));
+      star.visible = false; scene.add(star);
+      starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+      starGlow.scale.set(2.4, 2.4, 1); scene.add(starGlow);
+      const N = 90; confetti = new THREE.InstancedMesh(new THREE.BoxGeometry(.09, .16, .012), new THREE.MeshStandardMaterial({ metalness: .6, roughness: .35 }), N);
+      const cols = [0xd9b878, 0xf1dba4, 0xf8f1e4, 0x8a2a4a, 0xa98443].map((c) => new THREE.Color(c));
+      cdata = [];
+      for (let i = 0; i < N; i++) {
+        confetti.setColorAt(i, cols[i % cols.length]);
+        cdata.push({ x: 0, y: 2.6, z: 0, vx: (Math.random() - .5) * 4.2, vy: 1.2 + Math.random() * 3.2, vz: (Math.random() - .5) * 2, rx: Math.random() * 6, ry: Math.random() * 6, sp: 3 + Math.random() * 6, d: Math.random() * .45 });
+      }
+      confetti.visible = false; scene.add(confetti);
+    }
 
     // sparkles
     if (pts) { scene.remove(pts); pts.geometry.dispose(); }
@@ -104,6 +131,23 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
     glow.material.opacity = g * (.8 + Math.sin(t * 4) * .1);
     beam.material.opacity = g * .28;
     emit(dt, t > .6 && t < 3.2);
+    if (final) {
+      const k2 = ease((t - 1) / 1.3);
+      star.visible = t > 1;
+      star.position.set(0, 1.1 + k2 * 1.3 + Math.sin(t * 2) * .04, 0);
+      star.scale.setScalar(.15 + k2 * .85);
+      star.rotation.set(0, t * 1.5, Math.sin(t * 1.2) * .08);
+      starGlow.position.copy(star.position); starGlow.material.opacity = k2 * (.55 + Math.sin(t * 3) * .12);
+      confetti.visible = t > 1.9;
+      if (confetti.visible) for (let i = 0; i < cdata.length; i++) {
+        const c = cdata[i], u = Math.max(t - 1.9 - c.d, 0);
+        dummy.position.set(c.vx * u, 2.4 + c.vy * u - 1.7 * u * u, c.vz * u);
+        dummy.rotation.set(c.rx + u * c.sp, c.ry + u * c.sp * .7, 0);
+        dummy.scale.setScalar(u > 0 ? 1 : 0);
+        dummy.updateMatrix(); confetti.setMatrixAt(i, dummy.matrix);
+      }
+      if (confetti.visible) confetti.instanceMatrix.needsUpdate = true;
+    }
     renderer.render(scene, camera);
   }
 
@@ -116,7 +160,7 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
   return {
     play(tone = 'burgundy') {
       cancelAnimationFrame(raf); size(); build(tone); state = true; loop.last = 0;
-      if (reduce) { frame(3, .016); state = false; return; }
+      if (reduce) { frame(final ? 2.4 : 3, .016); state = false; return; }
       t0 = performance.now(); raf = requestAnimationFrame(loop);
     },
     stop() { state = null; cancelAnimationFrame(raf); },
