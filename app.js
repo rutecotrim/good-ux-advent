@@ -102,15 +102,15 @@
       li.classList.toggle('locked', !on && n !== nd); li.classList.toggle('next', !on && n === nd);
       door.setAttribute('aria-label', on ? `Door ${n}` : (n === nd ? `Door ${n}: unwrap wish` : `Door ${n}: locked until door ${n - 1} is open`));
       door.setAttribute('aria-disabled', !on && n !== nd);
-      door.tabIndex = on ? -1 : 0; door.setAttribute('aria-hidden', on);
+      door.tabIndex = (!on && n === nd) ? 0 : -1; door.setAttribute('aria-hidden', on);   // one closed tab stop: the door whose turn it is
       cav.tabIndex = on ? 0 : -1;
     });
     const c = opened.size;
     window.dispatchEvent(new Event('doors:sync'));
     $('#barFill').style.width = (c / 25 * 100) + '%';
-    $('#bar').setAttribute('aria-valuenow', c);
+    $('#bar').setAttribute('aria-valuenow', c); $('#bar').setAttribute('aria-valuetext', `${c} of 25 doors unwrapped`);
     $('#progressTxt').textContent = c === 25 ? 'Every door unwrapped. Now go and build it for everyone.'
-      : `${c} of 25 doors unwrapped`;
+      : `${c} of 25 doors unwrapped. Next up: door ${nextDoor()}.`;
   }
   sync();
 
@@ -140,7 +140,12 @@
     const r = li.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     setTimeout(() => { sparkle(cx, cy, n === 25 ? 34 : 14, n === 25 ? 220 : 110, n === 25); }, reduce ? 0 : 260);
-    setTimeout(() => { opened.add(n); store.set(KEY, [...opened]); sync(); }, reduce ? 0 : 380);
+    setTimeout(() => {
+      const hadFocus = document.activeElement === li.querySelector('.door');
+      opened.add(n); store.set(KEY, [...opened]); sync();
+      // keep keyboard users in the flow: the door they pressed is now open, so move focus to the next one
+      if (hadFocus) { const nx = nextDoor() <= 25 ? slot(nextDoor()).querySelector('.door') : li.querySelector('.cavity'); nx && nx.focus({ preventScroll: true }); }
+    }, reduce ? 0 : 380);
     showT = setTimeout(() => show(n), reduce ? 0 : 650);
   }
 
@@ -158,7 +163,7 @@
 
   // the panel only sticks while it fits the viewport; otherwise it scrolls with the page so every button stays reachable
   const revealEl = $('#reveal'), cardEl = $('#giftCard');
-  const fit = () => revealEl.classList.toggle('tall', cardEl.offsetHeight > innerHeight - 40);
+  const fit = () => revealEl.classList.toggle('tall', cardEl.offsetHeight > innerHeight - 96);
   addEventListener('resize', fit);
   function show(n) {
     const w = W[n - 1]; current = n;
@@ -224,11 +229,11 @@
   const tb = $('#theme');
   const paintTheme = () => {
     document.documentElement.dataset.theme = theme;
-    tb.setAttribute('aria-pressed', theme === 'hc'); tb.querySelector('.sound-txt').textContent = theme === 'hc' ? 'High contrast on' : 'High contrast';
+    tb.setAttribute('aria-pressed', theme === 'hc'); tb.querySelector('.sound-st').textContent = theme === 'hc' ? 'On' : 'Off';
     window.dispatchEvent(new Event('theme:change'));
   };
   tb.onclick = () => { theme = theme === 'hc' ? 'default' : 'hc'; store.set(THEME_KEY, theme); paintTheme(); toast(theme === 'hc' ? 'High contrast theme on.' : 'Default theme on.'); };
-  const paintSound = () => { sb.setAttribute('aria-pressed', soundOn); sb.querySelector('.sound-txt').textContent = soundOn ? 'Sound on' : 'Sound off'; };
+  const paintSound = () => { sb.setAttribute('aria-pressed', soundOn); sb.querySelector('.sound-st').textContent = soundOn ? 'On' : 'Off'; };
   paintSound(); paintTheme();
   sb.onclick = () => { soundOn = !soundOn; store.set(SKEY, soundOn); paintSound(); if (soundOn) { glassNote('G6'); swell('C3'); } };
 

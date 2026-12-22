@@ -19,12 +19,13 @@
 <canvas id="hero3d" aria-hidden="true"></canvas>
 
 
-<div class="toggles">
-    <button class="sound" id="theme" type="button" aria-pressed="false" aria-label="High contrast theme">
-      <span class="sound-ico" aria-hidden="true">◐</span><span class="sound-txt">High contrast</span>
+<a class="skip" href="#calendar">Skip to the calendar</a>
+<div class="toggles" role="group" aria-label="Display and sound settings">
+    <button class="sound" id="theme" type="button" aria-pressed="false">
+      <svg class="sound-ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span class="sound-txt">High contrast</span><span class="sound-st" aria-hidden="true">Off</span>
     </button>
-    <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Toggle sound">
-      <span class="sound-ico" aria-hidden="true">♪</span><span class="sound-txt">Sound on</span>
+    <button class="sound" id="sound" type="button" aria-pressed="true">
+      <span class="sound-ico" aria-hidden="true">♪</span><span class="sound-txt">Sound</span><span class="sound-st" aria-hidden="true">On</span>
     </button>
   </div>
 <header class="hero">
@@ -39,7 +40,7 @@
 
 <main>
   <div class="layout">
-  <section class="cabinet" aria-labelledby="cal-title">
+  <section class="cabinet" id="calendar" tabindex="-1" aria-labelledby="cal-title">
     <h2 id="cal-title" class="sr-only">The advent calendar: 25 doors: 24 wishes and one last surprise</h2>
     <div class="grid" id="grid"></div>
   </section>
@@ -75,7 +76,7 @@
   </div>
 
   <section class="progress" aria-live="polite">
-    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+    <div class="bar" role="progressbar" aria-label="Doors unwrapped" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
     <p id="progressTxt">0 of 25 doors unwrapped</p>
     <button type="button" class="ghost" id="reset">Rewrap all the doors</button>
   </section>
