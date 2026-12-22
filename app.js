@@ -173,7 +173,6 @@
     $('#giftLearn').hidden = true;
     text.note.textContent = 'Open them one at a time, in order, as many as you like. Every door hides a wish from the UX community, and the design principle behind it.';
     $('#giftIcon').innerHTML = '';
-    $('#share').hidden = true;
   }
 
   // the panel only sticks while it fits the viewport; otherwise it scrolls with the page so every button stays reachable
@@ -218,7 +217,6 @@
     const L = (window.LEARN || {})[n] || {};
     $('#learnTitle').textContent = L.rule || ''; $('#learnSource').textContent = L.source || ''; $('#learnBody').textContent = L.body || ''; $('#learnTry').textContent = tip;
     $('#giftLearn').hidden = !L.rule;
-    $('#share').hidden = false;
     $("#prev").disabled = n === 1; $('#next').disabled = n === 25;
     text.box.classList.remove('in'); void text.box.offsetWidth; text.box.classList.add('in');
     if (stage3d) stage3d.play(n === 25 ? 'gold' : (slot(n).matches(':nth-child(odd)') ? 'burgundy' : 'ivory'), w.icon, n === 25);
@@ -251,16 +249,27 @@
     t.appendChild(document.createTextNode(m)); t.classList.toggle('warn', kind === 'warn'); t.classList.add('show');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), kind === 'warn' ? 2600 : 2200);
   };
-  $('#share').onclick = async () => {
-    const w = W[current - 1];
-    const text = current === 25 ? 'All I want for Christmas is… GOOD UX. Finally.'
-      : current === 24 ? 'A platform built for everyone. Universal Design. (Behind the 24th door of the Good UX advent calendar.)'
-      : `All I want for Christmas is… ${w.wish[0].toLowerCase() + w.wish.slice(1)}`;
-    const url = location.href.split('#')[0];
-    try {
-      if (navigator.share) await navigator.share({ title: 'Good UX advent calendar', text, url });
-      else { await navigator.clipboard.writeText(`${text} ${url}`); toast('Wish copied. Spread the joy.'); }
-    } catch {}
+  // the whole calendar is shared, always with its public address (so the preview image shows up)
+  const box = $('#shareBox'), URL_ = 'https://rutecotrim.github.io/good-ux-advent/', LINE = 'All I want for Christmas is… Good UX. An interactive advent calendar with 25 doors and 25 little lessons.';
+  $('#toEmail').href = `mailto:?subject=${encodeURIComponent('All I want for Christmas is… Good UX')}&body=${encodeURIComponent(LINE + '\n\n' + URL_)}`;
+  $('#toLinkedin').href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(URL_)}`;
+  $('#toWhatsapp').href = `https://wa.me/?text=${encodeURIComponent(LINE + ' ' + URL_)}`;
+  let post = null;                                            // fetched when the popup opens, so the phone's share sheet can open straight from the tap
+  $('#share').onclick = () => {
+    $('#shareMsg').textContent = ''; box.showModal();
+    post ||= fetch('share-post.jpg').then((r) => r.blob()).then((b) => (post = new File([b], 'good-ux-advent-calendar.jpg', { type: 'image/jpeg' }))).catch(() => (post = null));
+  };
+  $('#shareClose').onclick = () => box.close();
+  box.onclick = (e) => { if (e.target === box) box.close(); };
+  // Instagram has no web link for posting: on phones hand the picture to the share sheet, elsewhere save it and copy the link
+  $('#toInstagram').onclick = async () => {
+    const msg = $('#shareMsg'), touch = matchMedia('(pointer:coarse)').matches;
+    if (touch && post instanceof File && navigator.canShare && navigator.canShare({ files: [post] })) {
+      try { await navigator.share({ files: [post] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const l = document.createElement('a'); l.href = 'share-post.jpg'; l.download = 'good-ux-advent-calendar.jpg'; l.click();
+    let copied = true; try { await navigator.clipboard.writeText(URL_); } catch { copied = false; }
+    msg.textContent = 'Picture saved' + (copied ? ' and link copied' : '') + '. Add it to a post or story on Instagram.';
   };
 
   // ---- extras

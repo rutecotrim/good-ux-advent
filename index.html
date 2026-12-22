@@ -5,6 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>All I want for Christmas is… Good UX: 25 little wishes</title>
 <meta name="description" content="25 little wishes from the UX community. An interactive advent calendar.">
+<link rel="canonical" href="https://rutecotrim.github.io/good-ux-advent/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Good UX advent calendar">
+<meta property="og:title" content="All I want for Christmas is… Good UX">
+<meta property="og:description" content="An interactive advent calendar. 25 doors, 25 little lessons from the UX community.">
+<meta property="og:url" content="https://rutecotrim.github.io/good-ux-advent/">
+<meta property="og:image" content="https://rutecotrim.github.io/good-ux-advent/share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The words Good UX in gold italic letters beside a burgundy and ivory advent calendar with a few doors open">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3a0a1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23551126'/%3E%3Cpath d='m24 8 4.6 10 10.4 1.2-7.8 7 2.2 10.3L24 31l-9.4 5.5 2.2-10.3-7.8-7L19.400 18z' fill='%23d9b878'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,7 +93,7 @@
       </div>
       <footer class="gift-nav">
         <button type="button" class="nav" id="prev" aria-label="Previous wish"><span aria-hidden="true">←</span> <span class="nav-t">Prev</span></button>
-        <button type="button" class="share" id="share">Share this wish</button>
+        <button type="button" class="share" id="share" aria-haspopup="dialog">Share the calendar</button>
         <button type="button" class="nav" id="next" aria-label="Next wish"><span class="nav-t">Next</span> <span aria-hidden="true">→</span></button>
       </footer>
       <div class="gift-extra">
@@ -97,6 +109,19 @@
 <div class="end" aria-hidden="true"></div>
 
 
+
+<dialog class="share-box" id="shareBox" aria-labelledby="shareTitle">
+  <button type="button" class="share-x" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="shareTitle">Share the calendar</h2>
+  <p>Give someone 25 little doors to open.</p>
+  <div class="share-list">
+    <a class="share-to" id="toEmail"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 7 8.500 6.500L20.500 7"/></svg>Email</a>
+    <a class="share-to" id="toLinkedin" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10v9M5 5.200v.1M10.500 19v-9M10.500 14c0-2.500 1.500-4 4-4s4 1.500 4 4.500V19"/></svg>LinkedIn</a>
+    <button type="button" class="share-to" id="toInstagram"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7v.01"/></svg>Instagram</button>
+    <a class="share-to" id="toWhatsapp" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 20.500l1.300-4.300A8.500 8.500 0 1 1 8 19.300z"/><path d="M9 8.500c-.500 3 3.500 7 6.500 6.500l.500-1.800-2-1-1 .9c-1-.4-1.900-1.300-2.300-2.300l.9-1-1-2z"/></svg>WhatsApp</a>
+  </div>
+  <p class="share-msg" id="shareMsg" role="status"></p>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="wishes.js"></script>
