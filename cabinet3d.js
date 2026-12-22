@@ -48,9 +48,10 @@ function glowTexture() {
   g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
 }
 
-export function startCabinet({ cabinet, grid, icons, reduce = false }) {
+export async function startCabinet({ cabinet, grid, icons, reduce = false }) {
   const canvas = document.createElement('canvas'); canvas.className = 'cab3d'; canvas.setAttribute('aria-hidden', 'true'); cabinet.insertBefore(canvas, cabinet.firstChild);
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.debug.checkShaderErrors = false;                 // checking forces the browser to wait for every shader
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -59,14 +60,18 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   const cam = new THREE.PerspectiveCamera(17, 1, 100, 16000);
 
   const woodWine = woodTexture('#5a1327', '#240510', 7), woodIvory = woodTexture('#f1e6cf', '#a98a55', 11);
-  const glow = glowTexture(), goldMat = new THREE.MeshPhysicalMaterial({ color: 0xc99a3e, metalness: 1, roughness: .28, clearcoat: .6, side: THREE.DoubleSide });
-  const satinGold = new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: .3, clearcoat: .4 });
-  const satinWine = new THREE.MeshPhysicalMaterial({ color: 0x6b1a31, roughness: .35, sheen: 1, sheenColor: new THREE.Color(0xff9bb0), clearcoat: .5 });
+  const glow = glowTexture(), goldMat = new THREE.MeshStandardMaterial({ color: 0xc99a3e, metalness: 1, roughness: .26 });
+  const satinGold = new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: .28 });
+  const satinWine = new THREE.MeshStandardMaterial({ color: 0x7a2039, roughness: .38 });
   const innerMat = (n) => new THREE.MeshStandardMaterial(document.documentElement.dataset.theme === 'hc' ? { color: 0x000000, emissive: 0x1c1c1c, emissiveIntensity: 1,  roughness: .9, side: THREE.BackSide } : { color: 0x4a2412, emissive: n === 25 ? 0xd9a040 : 0xb07a30, emissiveIntensity: .3, roughness: .8, side: THREE.BackSide });
 
   const hc = () => document.documentElement.dataset.theme === 'hc';
   const hcBlack = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: .5 });
   const hcYellow = new THREE.MeshStandardMaterial({ color: 0xffd400, roughness: .5 });
+  const pedMat = new THREE.MeshStandardMaterial({ color: 0x1f0610, metalness: .4, roughness: .25 });
+  const wineMat = new THREE.MeshStandardMaterial({ map: woodWine, roughness: .85 }), ivoryMat = new THREE.MeshStandardMaterial({ map: woodIvory, roughness: .85 });
+  let discs = {};                                            // medallion faces are painted once and reused when the layout is rebuilt
+  const disc3d = (n, wine) => discs[n + (hc() ? 'h' : '')] ||= new THREE.MeshStandardMaterial({ map: medallion(n, wine, hc()), roughness: .4 });
   let items = [], W = 0, H = 0, raf = 0, hover = 0;
   const dispose = () => { items.forEach((it) => { scene.remove(it.root); it.root.traverse((o) => o.geometry && o.geometry.dispose()); }); items = []; };
 
@@ -93,17 +98,18 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
       const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
       lamp.scale.set(w * 1.4, h * 1.4, 1); lamp.position.set(w / 2, -h * .55, -D * .35); root.add(lamp);
       const holder = new THREE.Group(); holder.position.set(w / 2, -h * .46, -D * .5); holder.visible = false; root.add(holder);
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(u * .2, u * .26, h * .05, 40), new THREE.MeshPhysicalMaterial({ color: 0x1f0610, metalness: .4, roughness: .3, clearcoat: 1 }));
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(u * .2, u * .26, h * .05, 40), pedMat);
       ped.position.y = -h * .2; holder.add(ped);
-      const ico = buildIcon(icons[n - 1], goldMat); ico.scale.setScalar(ico.userData.norm * h * .2); ico.position.y = h * .02; ico.rotation.y = .25; holder.add(ico);
+// the sculpture is only made when its door is open or next in line
+      const sculpt = (it) => { if (it.ico) return; const ico = it.ico = buildIcon(icons[n - 1], goldMat); ico.scale.setScalar(ico.userData.norm * h * .2); ico.position.y = h * .02; ico.rotation.y = .25; holder.add(ico); };
 
       // door: wood-grain panel, satin ribbon cross, bow, medallion; hinged on the left edge
       const hinge = new THREE.Group(); hinge.position.set(0, 0, 0); root.add(hinge);
       const door = new THREE.Group(); door.position.set(w / 2, -h / 2, 0); hinge.add(door);
       const face = (grand && !hc())
-        ? new THREE.MeshPhysicalMaterial({ color: 0xe6c987, metalness: .55, roughness: .3, clearcoat: .8 })
+        ? new THREE.MeshStandardMaterial({ color: 0xe6c987, metalness: .55, roughness: .3 })
         : hc() ? new THREE.MeshStandardMaterial({ color: (odd && !grand) ? 0x000000 : 0xffffff, roughness: .6 })
-        : new THREE.MeshPhysicalMaterial({ map: wine ? woodWine : woodIvory, roughness: .72, specularIntensity: .45, clearcoat: .1, clearcoatRoughness: .5 });
+        : (wine ? wineMat : ivoryMat);
       const panel = new THREE.Mesh(new RoundedBoxGeometry(w - 2, h - 2, 12, 4, 3), face); panel.position.z = 6; panel.castShadow = panel.receiveShadow = true; door.add(panel);
       const rib = hc() ? (grand ? hcBlack : hcYellow) : (grand ? satinWine : (wine ? satinGold : satinWine)), rw = u * .12;
       // four ribbon arms that stop under the medallion rim (running them beneath the disc let their edges bleed through as hairlines)
@@ -113,9 +119,9 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
         arm.position.set(x * (cut + len / 2), y * (cut + len / 2), 6.4); arm.castShadow = true; door.add(arm);
       }
       const med = new THREE.Mesh(new THREE.CylinderGeometry(u * .22, u * .22, 7, 48), hc() ? hcYellow : satinGold); med.rotation.x = Math.PI / 2; med.position.z = 15; med.castShadow = true; door.add(med);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(u * .2, 48), new THREE.MeshStandardMaterial({ map: medallion(n, wine || grand, hc()), roughness: .4 })); disc.position.z = 19.4; door.add(disc);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(u * .2, 48), disc3d(n, wine || grand)); disc.position.z = 19.4; door.add(disc);
       Object.assign(root.userData, { hinge, lamp, holder });
-      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, ico, angle: 0, target: 0, w });
+      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, sculpt, angle: 0, target: 0, w });
     });
     sync(true);
   }
@@ -127,7 +133,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
     items.filter((it) => !it.dummy).forEach((it) => {
       const open = it.li.classList.contains('open');
       it.locked = it.li.classList.contains('locked'); it.ready = it.li.classList.contains('next'); it.current = it.li.classList.contains('current'); if (it.locked) it.hover = false;
-      it.open = open; it.target = rest(it);
+      it.open = open; it.target = rest(it); if (open || it.ready) it.sculpt(it);
       if (snap || reduce) it.angle = it.target;
     });
     kick();
@@ -152,7 +158,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
       it.root.userData.cav.visible = it.angle < -.03; it.lamp.material.opacity = k * (it.current ? .8 : .45); it.holder.visible = k > .02; it.holder.scale.setScalar(.6 + .4 * k);
       // hovering an open door spins the sculpture; it eases to a stop when the pointer leaves
       it.w = (it.w || 0) + (((it.spin && !reduce) ? 2.4 : 0) - (it.w || 0)) * .08;
-      if (Math.abs(it.w) > .02) { it.ico.rotation.y += it.w / 60; moving = true; }
+      if (it.ico && Math.abs(it.w) > .02) { it.ico.rotation.y += it.w / 60; moving = true; }
     }
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i]; p.t += dt; const u = p.t / p.life;
@@ -174,7 +180,8 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
     }
     kick();
   }
-  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  let paused = false;
+  const kick = () => { if (!raf && !paused) raf = requestAnimationFrame(frame); };
 
   grid.addEventListener('pointerover', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { const me = !!li && it.li === li; it.hover = me && !it.open && !it.locked; it.spin = me && it.open; }); kick(); });
   grid.addEventListener('pointerleave', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; it.spin = false; }); kick(); });
@@ -182,9 +189,17 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   grid.addEventListener('focusout', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; it.spin = false; }); kick(); });
   window.addEventListener('doors:sync', () => sync(false));
   window.addEventListener('theme:change', () => build());
-  let rt; const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 140); };
-  new ResizeObserver(rebuild).observe(cabinet);
-  (document.fonts ? document.fonts.load('italic 600 60px "Bodoni Moda"', '0123456789').catch(() => {}) : Promise.resolve()).then(build);
-  build();
+  // rebuild only when the layout really changed size
+  let rt; const rebuild = () => { clearTimeout(rt); rt = setTimeout(() => { const r = cabinet.getBoundingClientRect(); if (Math.round(r.width) !== W || Math.round(r.height) !== H) build(); }, 140); };
+  const font = document.fonts ? document.fonts.load('italic 600 60px "Bodoni Moda"', '0123456789').catch(() => {}) : Promise.resolve();
+  let fontIn = false; font.then(() => { fontIn = true; });
+  // build once, with the right numerals; a slow font does not hold the calendar back, the numbers are repainted when it lands
+  await Promise.race([font, new Promise((r) => setTimeout(r, 500))]);
+  const late = !fontIn;
+  paused = true; build();
+  await renderer.compileAsync(scene, cam);                    // shaders compile in the background, the page stays responsive
+  paused = false; frame();
   grid.classList.add('gl');
+  new ResizeObserver(rebuild).observe(cabinet);
+  if (late) font.then(() => { discs = {}; build(); });
 }

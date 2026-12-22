@@ -21,12 +21,14 @@
   let stage3d = null;
   const stageCanvas = $('#giftCanvas');
   const load3d = () => import('./gift3d.js')
-    .then((m) => { stage3d = m.createGiftStage(stageCanvas, { reduce }); card.classList.add('has3d'); stage3d.idle(); if (current) show(current, true); })
+    .then(async (m) => { const st = m.createGiftStage(stageCanvas, { reduce }); await st.ready(); stage3d = st; card.classList.add('has3d'); stage3d.idle(); if (current) show(current, true); })
     .catch(() => { stage3d = null; });
   const loadCabinet = () => import('./cabinet3d.js').then((m) => m.startCabinet({ cabinet: $('.cabinet'), grid, icons: W.map((x) => x.icon), reduce })).catch(() => {});
   const loadHero = () => import('./hero3d.js').then((m) => m.startHero($('#hero3d'), { reduce })).catch(() => {});
   const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
-  idle(load3d); idle(loadHero); idle(loadCabinet);
+  // one thing at a time, most important first: the calendar, then the gift on the card, then the garland, then the sound
+  const later = (fn) => () => new Promise((done) => idle(() => Promise.resolve(fn()).then(done, done)));
+  loadCabinet().then(() => new Promise((r) => setTimeout(r, 450))).then(later(load3d)).then(later(loadHero)).then(() => idle(() => loadTone().then(() => setTimeout(prep, 300))));
 
   // ---- sound: Tone.js (vendored, MIT), loaded lazily. Original pentatonic phrases, no melody borrowed from anywhere.
   // Glass: bright FM "crystal" notes with a long reverb tail. Choir: a slow-swelling pad of stacked open fifths.
@@ -57,7 +59,6 @@
     thud.triggerAttackRelease('G2', .01, T.now(), 0);
     return (fx = { T, glass, choir, thud });
   })()));
-  idle(() => loadTone().then(() => setTimeout(prep, 300)));
   async function sound() {
     const s = await prep(); if (!s) return null;
     if (s.T.context.state !== 'running') s.T.start();          // resumes on the user's click; does not block the note

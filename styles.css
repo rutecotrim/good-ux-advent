@@ -494,3 +494,14 @@ html[data-theme="hc"] .try-k{color:var(--hc-y)!important}html[data-theme="hc"] .
 .hero .sub{margin:8px auto 14px}
 @media (max-width:560px){.h-big{font-size:clamp(58px,19vw,92px)}.gift.final .wish em{font-size:22px}}
 @media (max-width:560px){.learn-t{font-size:18px}}
+
+/* the instant version of the doors matches the 3D one (no bows, no inner frame), so the hand-over is a quiet fade */
+.door .bow,.door::before{display:none}
+.seal{width:44%;box-shadow:none;border-width:3px}
+.cab3d{opacity:0;transition:opacity .45s}
+.cabinet:has(.grid.gl) .cab3d{opacity:1}
+#hero3d{opacity:0;transition:opacity .6s}
+#hero3d.on{opacity:1}
+/* the stage keeps its height while the 3D gift loads, so nothing on the card jumps */
+.gift:not(.has3d) .stage{height:236px;margin:4px auto 0;display:grid;place-items:center}
+.medal:empty{visibility:hidden}
