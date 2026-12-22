@@ -32,27 +32,34 @@
   // Glass: bright FM "crystal" notes with a long reverb tail. Choir: a slow-swelling pad of stacked open fifths.
   const GLASS = ['C6', 'D6', 'E6', 'G6', 'A6', 'C7', 'D7', 'E7'];
   const CHOIR = ['C4', 'D4', 'E4', 'G4', 'A4'];
-  let toneP, fx;
+  let toneP, fx, fxP;
   const loadTone = () => toneP || (toneP = new Promise((res) => {
     const s = document.createElement('script'); s.src = 'vendor/Tone.js'; s.onload = () => res(window.Tone); s.onerror = () => res(null); document.head.appendChild(s);
   }));
-  idle(loadTone);
-  async function sound() {
+  // Build the whole audio graph while the page is idle (the context stays suspended until the first click),
+  // so opening a door never has to generate the reverb or create synths at the same moment as the 3D animation.
+  const prep = () => fx ? Promise.resolve(fx) : (fxP || (fxP = (async () => {
     const T = await loadTone(); if (!T) return null;
-    if (T.context.state !== 'running') await T.start();
-    if (fx) return fx;
-    const rev = new T.Reverb({ decay: 6, preDelay: .03, wet: .55 }); await rev.generate();
-    const echo = new T.FeedbackDelay({ delayTime: .26, feedback: .3, wet: .2 });
+    const rev = new T.Reverb({ decay: 3.2, preDelay: .02, wet: .5 }); await rev.generate();
+    const echo = new T.FeedbackDelay({ delayTime: .26, feedback: .28, wet: .18 });
     const chorus = new T.Chorus(2.2, 3.5, .6).start();
     const out = new T.Volume(-2).toDestination();
     const glass = new T.PolySynth(T.FMSynth, {
       harmonicity: 3.01, modulationIndex: 1.8, oscillator: { type: 'sine' }, modulation: { type: 'sine' },
-      envelope: { attack: .004, decay: 1.4, sustain: 0, release: 1.8 }, modulationEnvelope: { attack: .002, decay: .6, sustain: 0, release: .9 },
-    }); glass.maxPolyphony = 24; glass.volume.value = -7; glass.chain(echo, rev, out);
+      envelope: { attack: .004, decay: 1.2, sustain: 0, release: 1.4 }, modulationEnvelope: { attack: .002, decay: .5, sustain: 0, release: .7 },
+    }); glass.maxPolyphony = 16; glass.volume.value = -7; glass.chain(echo, rev, out);
     const choir = new T.PolySynth(T.Synth, {
-      oscillator: { type: 'fatsine', count: 3, spread: 22 }, envelope: { attack: 1.1, decay: .6, sustain: .75, release: 2.8 },
-    }); choir.maxPolyphony = 12; choir.volume.value = -17; choir.chain(chorus, rev, out);
+      oscillator: { type: 'fatsine', count: 2, spread: 22 }, envelope: { attack: 1.1, decay: .6, sustain: .75, release: 2.2 },
+    }); choir.maxPolyphony = 8; choir.volume.value = -17; choir.chain(chorus, rev, out);
+    // wake every voice once, silently, so the first real note does not compile anything
+    glass.triggerAttackRelease('C6', .01, T.now(), 0); choir.triggerAttackRelease('C4', .01, T.now(), 0);
     return (fx = { T, glass, choir });
+  })()));
+  idle(() => loadTone().then(() => setTimeout(prep, 300)));
+  async function sound() {
+    const s = await prep(); if (!s) return null;
+    if (s.T.context.state !== 'running') s.T.start();          // resumes on the user's click; does not block the note
+    return s;
   }
   async function glassNote(note, delay = 0, vel = .7) {
     if (!soundOn) return; const s = await sound(); if (!s) return;
