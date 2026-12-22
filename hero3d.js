@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { bow } from './parts3d.js';
 
 const GOLD = 0xd9b878, WINE = 0x6b1a31, IVORY = 0xf3e8d2, ROSE = 0xa3294f;
 
@@ -62,20 +63,6 @@ export function startHero(canvas, { reduce = false } = {}) {
     const line = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, len, 6), M.string); line.position.y = -len / 2; grp.add(line);
     orn.g.position.y = -len; grp.add(orn.g); parent.add(grp);
   }
-  function bow(s, mat) {                                   // two flat satin loops, a knot and two tails
-    const g = new THREE.Group();
-    const ring = new THREE.Shape(); ring.absellipse(0, 0, .36 * s, .25 * s, 0, Math.PI * 2, false, 0);
-    const hole = new THREE.Path(); hole.absellipse(0, 0, .22 * s, .13 * s, 0, Math.PI * 2, true, 0); ring.holes.push(hole);
-    const lg = new THREE.ExtrudeGeometry(ring, { depth: .05 * s, bevelEnabled: true, bevelThickness: .025 * s, bevelSize: .02 * s, bevelSegments: 3, curveSegments: 40 });
-    for (const k of [-1, 1]) {
-      const loop = new THREE.Mesh(lg, mat); loop.position.set(k * .36 * s, .06 * s, 0); loop.rotation.set(0, k * -.25, k * .32); g.add(loop);
-      const tail = new THREE.Mesh(new RoundedBoxGeometry(.15 * s, .66 * s, .04 * s, 3, .012 * s), mat);
-      tail.position.set(k * .17 * s, -.36 * s, .02 * s); tail.rotation.z = k * .34; g.add(tail);
-    }
-    const knot = new THREE.Mesh(new RoundedBoxGeometry(.2 * s, .24 * s, .1 * s, 4, .04 * s), mat); knot.position.z = .03 * s; g.add(knot);
-    return g;
-  }
-
   function build() {
     dispose();
     const W = document.documentElement.clientWidth, cab = document.querySelector('.cabinet');
