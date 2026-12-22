@@ -54,6 +54,7 @@
     const w = W[n - 1], li = document.createElement('li');
     li.className = 'slot' + (n === 25 ? ' grand' : '');
     li.dataset.n = n;
+    const sz = window.SIZES[n - 1]; li.style.setProperty('--cs', sz[0]); li.style.setProperty('--rs', sz[1]); if (sz[0] > 1 || sz[1] > 1) li.classList.add('big');
     li.innerHTML = `
       <button class="cavity" type="button" tabindex="-1" aria-label="Re-read wish ${n}">
         ${svg(w.icon)}<span class="cav-n">nº ${n}</span>

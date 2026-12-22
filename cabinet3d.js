@@ -70,7 +70,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
     bk.position.set(gr.left - cr.left + gr.width / 2, -(gr.top - cr.top + gr.height / 2), -90); bk.receiveShadow = true; back.add(bk);
     grid.querySelectorAll('.slot').forEach((li, idx) => {
       const n = +li.dataset.n, r = li.getBoundingClientRect(), w = r.width, h = r.height, x0 = r.left - cr.left, y0 = r.top - cr.top;
-      const odd = (idx % 2) === 0, wine = odd && n !== 25, grand = n === 25, D = Math.min(w, h) * .42;
+      const u = Math.min(w, h * .8), odd = (idx % 2) === 0, wine = odd && n !== 25, grand = n === 25, D = Math.min(w, h) * .42;
       const root = new THREE.Group(); root.position.set(x0, -y0, 0);
 
       // compartment: a recessed, lit box behind the door
@@ -78,7 +78,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
       const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
       lamp.scale.set(w * 1.4, h * 1.4, 1); lamp.position.set(w / 2, -h * .55, -D * .35); root.add(lamp);
       const holder = new THREE.Group(); holder.position.set(w / 2, -h * .46, -D * .5); holder.visible = false; root.add(holder);
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(w * .2, w * .26, h * .07, 40), new THREE.MeshPhysicalMaterial({ color: 0x1f0610, metalness: .4, roughness: .3, clearcoat: 1 }));
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(u * .2, u * .26, h * .05, 40), new THREE.MeshPhysicalMaterial({ color: 0x1f0610, metalness: .4, roughness: .3, clearcoat: 1 }));
       ped.position.y = -h * .2; holder.add(ped);
       const ico = buildIcon(icons[n - 1], goldMat); ico.scale.setScalar(ico.userData.norm * h * .2); ico.position.y = h * .02; ico.rotation.y = .25; holder.add(ico);
 
@@ -89,14 +89,14 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
         ? new THREE.MeshPhysicalMaterial({ color: 0xd9b878, metalness: 1, roughness: .22, clearcoat: .8 })
         : new THREE.MeshPhysicalMaterial({ map: wine ? woodWine : woodIvory, roughness: .45, clearcoat: .5, clearcoatRoughness: .25 });
       const panel = new THREE.Mesh(new RoundedBoxGeometry(w - 2, h - 2, 12, 4, 3), face); panel.position.z = 6; panel.castShadow = panel.receiveShadow = true; door.add(panel);
-      const rib = grand ? satinWine : (wine ? satinGold : satinWine), rw = w * .12;
+      const rib = grand ? satinWine : (wine ? satinGold : satinWine), rw = u * .12;
       const v = new THREE.Mesh(new RoundedBoxGeometry(rw, h - 2, 14, 3, 2), rib), hz = new THREE.Mesh(new RoundedBoxGeometry(w - 2, rw, 14, 3, 2), rib);
       v.position.z = hz.position.z = 6.4; v.castShadow = hz.castShadow = true; door.add(v, hz);
-      const med = new THREE.Mesh(new THREE.CylinderGeometry(w * .22, w * .22, 7, 48), satinGold); med.rotation.x = Math.PI / 2; med.position.z = 15; med.castShadow = true; door.add(med);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(w * .2, 48), new THREE.MeshStandardMaterial({ map: medallion(n, wine || grand), roughness: .4 })); disc.position.z = 18.6; door.add(disc);
+      const med = new THREE.Mesh(new THREE.CylinderGeometry(u * .22, u * .22, 7, 48), satinGold); med.rotation.x = Math.PI / 2; med.position.z = 15; med.castShadow = true; door.add(med);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(u * .2, 48), new THREE.MeshStandardMaterial({ map: medallion(n, wine || grand), roughness: .4 })); disc.position.z = 18.6; door.add(disc);
       const knot = new THREE.Mesh(new RoundedBoxGeometry(rw * 1.5, rw * 1.1, 12, 3, 3), rib); knot.position.set(0, h * .4, 14); door.add(knot);
       for (const k of [-1, 1]) {
-        const loop = new THREE.Mesh(new THREE.TorusGeometry(w * .08, rw * .28, 12, 32), rib); loop.scale.set(1.2, 1, .45); loop.position.set(k * w * .09, h * .42, 15); loop.rotation.z = k * .5; door.add(loop);
+        const loop = new THREE.Mesh(new THREE.TorusGeometry(u * .08, rw * .28, 12, 32), rib); loop.scale.set(1.2, 1, .45); loop.position.set(k * u * .09, h * .42, 15); loop.rotation.z = k * .5; door.add(loop);
       }
 
       Object.assign(root.userData, { hinge, lamp, holder });
