@@ -10,11 +10,14 @@
 html{-webkit-text-size-adjust:100%;background:#2c0713}
 body{
   min-height:100vh;color:var(--ivory);font-family:var(--sans);font-weight:400;
+  overflow-x:hidden;
+}
+/* the backdrop sits on its own still layer, so scrolling never repaints it */
+body::before{content:"";position:fixed;inset:0;z-index:-1;
   background:
     radial-gradient(1200px 700px at 50% -10%,#7a2340 0%,transparent 60%),
     radial-gradient(900px 600px at 100% 100%,#5a1229 0%,transparent 60%),
     linear-gradient(180deg,var(--wine-800),var(--wine-950));
-  background-attachment:fixed;overflow-x:hidden;
 }
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
@@ -35,9 +38,8 @@ h1{font-family:var(--serif);font-weight:500;line-height:.95}
   display:block;margin-top:.08em;font-size:clamp(60px,13.5vw,164px);white-space:nowrap;font-weight:600;letter-spacing:-.01em;text-transform:uppercase;
   background:linear-gradient(100deg,var(--gold-lo) 0%,var(--gold-hi) 28%,var(--gold) 50%,var(--gold-hi) 72%,var(--gold-lo) 100%);
   background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-  animation:foil 7s linear infinite;filter:drop-shadow(0 6px 24px rgba(0,0,0,.35));
+  filter:drop-shadow(0 6px 24px rgba(0,0,0,.35));
 }
-@keyframes foil{to{background-position:-220% 0}}
 .sub{font-family:var(--serif);font-style:italic;font-size:clamp(19px,2.6vw,26px);color:var(--beige);max-width:34ch;margin:22px auto 0;line-height:1.35}
 
 /* ---------- cabinet ---------- */
@@ -198,10 +200,9 @@ main{padding:28px 16px 12px}
 .gift.final::before,.gift.final::after{border-color:var(--gold)}
 .final .lead,.final .gift-nav button{color:var(--gold-hi)}
 .final .track{color:var(--gold)}
-.final .medal{background:radial-gradient(circle at 35% 30%,#fff3c9,var(--gold) 55%,var(--gold-lo));color:var(--wine-800);box-shadow:0 0 0 4px var(--wine-800),0 0 0 5.500px var(--gold-hi),0 0 40px rgba(241,219,164,.6);animation:pop .9s .25s var(--ease) both,throb 3s 1.3s ease-in-out infinite}
-@keyframes throb{50%{box-shadow:0 0 0 4px var(--wine-800),0 0 0 5.500px var(--gold-hi),0 0 70px rgba(241,219,164,.9)}}
+.final .medal{background:radial-gradient(circle at 35% 30%,#fff3c9,var(--gold) 55%,var(--gold-lo));color:var(--wine-800);box-shadow:0 0 0 4px var(--wine-800),0 0 0 5.500px var(--gold-hi),0 0 40px rgba(241,219,164,.6);animation:pop .9s .25s var(--ease) both}
 .final .wish{font-size:clamp(46px,12vw,86px);letter-spacing:.01em;margin:6px 0 14px;
-  background:linear-gradient(100deg,var(--gold-lo),var(--gold-hi) 30%,var(--gold) 50%,var(--gold-hi) 70%,var(--gold-lo));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:foil 6s linear infinite}
+  background:linear-gradient(100deg,var(--gold-lo),var(--gold-hi) 30%,var(--gold) 50%,var(--gold-hi) 70%,var(--gold-lo));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .final .wish em{-webkit-text-fill-color:var(--ivory);color:var(--ivory);font-size:.52em;letter-spacing:0}
 .final .note{color:var(--beige)}
 .final .gift-nav{border-color:rgba(217,184,120,.5)}
@@ -227,15 +228,13 @@ main{padding:28px 16px 12px}
   #dust{display:none}
 }
 
-/* ---------- festive decoration (the decoration itself is real 3D, see hero3d.js) ---------- */
+/* ---------- festive decoration (the decoration itself is real 3D, see tools/decor.html) ---------- */
 .hero{padding-top:170px}
 .cabinet::before,.cabinet::after{content:none}
 .foot-orn{display:block;width:min(320px,70%);height:auto;margin:-6px auto 24px}
 .end{height:56px}
 @media (prefers-reduced-motion:reduce){.bauble,.bulb{animation:none}}
 /* ---------- 3D hanging baubles ---------- */
-#hero3d{position:absolute;top:0;left:0;width:100%;height:420px;pointer-events:none;z-index:5}
-@media (max-width:560px){#hero3d{height:420px}}
 
 /* ---------- inline reveal (no overlay) ---------- */
 .layout{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:44px;align-items:start}
@@ -309,11 +308,10 @@ main{padding:28px 16px 12px}
 .gift.has3d .stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .gift.has3d .medal{position:absolute;left:50%;top:10px;margin:0;translate:-50% 0;z-index:1;animation:rise 1.1s 1.15s var(--ease) both}
 @keyframes rise{0%{transform:translateY(120px) scale(.3);opacity:0}25%{opacity:1}100%{transform:none;opacity:1}}
-.gift.has3d.final .medal{animation:rise 1.1s 1.15s var(--ease) both,throb 3s 2.4s ease-in-out infinite}
+.gift.has3d.final .medal{animation:rise 1.1s 1.15s var(--ease) both}
 @media (max-width:560px){.gift.has3d .stage{height:240px}}
 
 /* ---------- 3D hanging baubles ---------- */
-#hero3d{position:absolute;top:0;left:0;width:100%;height:420px;pointer-events:none;z-index:1}
 /* door 24: the 3D star replaces the flat medal */
 .gift.has3d.final .medal{display:none}
 
@@ -383,7 +381,7 @@ html,body{overflow-x:clip}                         /* the oversized gift canvas 
 /* ============ HIGH CONTRAST THEME: pure black and white, one yellow accent, thick outlines ============ */
 html[data-theme="hc"]{--hc-y:#ffd400;--gold:#ffd400;--gold-hi:#ffe766;--gold-lo:#ffd400;--beige:#fff;--beige-2:#fff;--ivory:#fff}
 html[data-theme="hc"],html[data-theme="hc"] body{background:#000!important;color:#fff}
-html[data-theme="hc"] #hero3d,html[data-theme="hc"] #dust,html[data-theme="hc"] .cabinet::before,html[data-theme="hc"] .cabinet::after{display:none!important}
+html[data-theme="hc"] #garland,html[data-theme="hc"] .top-bow,html[data-theme="hc"] body::before,html[data-theme="hc"] #dust,html[data-theme="hc"] .cabinet::before,html[data-theme="hc"] .cabinet::after{display:none!important}
 html[data-theme="hc"] .eyebrow,html[data-theme="hc"] .sub,html[data-theme="hc"] .h-top,html[data-theme="hc"] .progress p,html[data-theme="hc"] footer,html[data-theme="hc"] footer *{color:#fff!important;opacity:1!important}
 html[data-theme="hc"] .h-big{background:none!important;-webkit-text-fill-color:var(--hc-y)!important;color:var(--hc-y)!important;animation:none;filter:none}
 html[data-theme="hc"] .cabinet{background:#000;box-shadow:0 0 0 3px #fff}
@@ -500,8 +498,6 @@ html[data-theme="hc"] .try-k{color:var(--hc-y)!important}html[data-theme="hc"] .
 .seal{width:44%;box-shadow:none;border-width:3px}
 .cab3d{opacity:0;transition:opacity .45s}
 .cabinet:has(.grid.gl) .cab3d{opacity:1}
-#hero3d{opacity:0;transition:opacity .6s}
-#hero3d.on{opacity:1}
 /* the stage keeps its height while the 3D gift loads, so nothing on the card jumps */
 .gift:not(.has3d) .stage{height:236px;margin:4px auto 0;display:grid;place-items:center}
 .medal:empty{visibility:hidden}
@@ -527,3 +523,8 @@ html[data-theme="hc"] .share-box{background:#000;border:3px solid #fff}
 html[data-theme="hc"] .share-box h2,html[data-theme="hc"] .share-box p,html[data-theme="hc"] .share-to,html[data-theme="hc"] .share-x{color:#fff;border-color:#fff}
 html[data-theme="hc"] .share-to:hover{background:#fff;color:#000}
 html[data-theme="hc"] .share-box :focus-visible{outline:4px solid var(--hc-y)}
+
+/* ============ decoration: rendered in 3D once (tools/decor.html) and shown as pictures ============ */
+#garland{position:absolute;top:0;left:0;width:100%;height:300px;pointer-events:none;z-index:1;background:url(garland.webp) 50% 0/2640px 300px repeat-x;background-image:image-set(url(garland.webp) 1x,url(garland@2x.webp) 2x)}
+.top-bow{position:absolute;left:50%;top:0;width:clamp(150px,27%,250px);height:auto;translate:-50% -47%;z-index:3;pointer-events:none}
+.grid.gl .door,.grid.gl .door::after{animation:none}
