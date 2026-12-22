@@ -119,7 +119,7 @@
       door.tabIndex = (!on && n === nd) ? 0 : -1; door.setAttribute('aria-hidden', on);   // one closed tab stop: the door whose turn it is
       cav.tabIndex = on ? 0 : -1;
     });
-    const c = opened.size;
+    const c = opened.size; $('#reset').hidden = !c;
     window.dispatchEvent(new Event('doors:sync'));
     $('#barFill').style.width = (c / 25 * 100) + '%';
     $('#bar').setAttribute('aria-valuenow', c); $('#bar').setAttribute('aria-valuetext', `${c} of 25 doors unwrapped`);
@@ -147,7 +147,7 @@
   function unwrap(n) {
     const li = slot(n);
     clearTimeout(showT);
-    if (opened.has(n)) { chimeFor(n); show(n); return; }
+    if (opened.has(n)) { chimeFor(n); show(n, true); return; }
     if (n !== nextDoor()) { toast(`Not yet. Open door ${nextDoor()} first.`, 'warn'); return; }
     chimeFor(n);
     li.classList.add('wrapping');
@@ -165,7 +165,7 @@
 
   const text = { track: $('#giftTrack'), wish: $('#giftWish'), note: $('#giftNote'), box: $('#giftText') };
   function setIdle() {
-    current = null;
+    current = null; mark();
     card.classList.add('idle'); card.classList.remove('final');
     text.track.innerHTML = '✦ Your wishlist <span>· 25 doors</span>';
     text.wish.textContent = 'Pick a door.';
@@ -177,7 +177,8 @@
 
   // the panel only sticks while it fits the viewport; otherwise it scrolls with the page so every button stays reachable
   const revealEl = $('#reveal'), cardEl = $('#giftCard');
-  const fit = () => revealEl.classList.toggle('tall', cardEl.offsetHeight > innerHeight - 96);
+  const wide = matchMedia('(min-width:1181px)');
+  const fit = () => { revealEl.style.top = Math.min(24, innerHeight - cardEl.offsetHeight - 24) + 'px'; };
   addEventListener('resize', fit);
   // never leave a single word alone on a line: shrink the block a little (down to 88%) until it fits
   function noWidows(el) {
@@ -192,22 +193,29 @@
       return lines.length > 1 && lines.some((l) => l.words === 1);
     };
     el.style.textWrap = '';
-    if (lone()) el.style.textWrap = 'wrap';            // balance can prefer a short first word; plain wrapping fills line 1
-    for (let k = 1; k <= 6 && lone(); k++) el.style.fontSize = (base * (1 - k * .02)).toFixed(2) + 'px';
+    if (!lone()) return;
+    // tie the last two words together, then try plain wrapping, then shrink a little (never under 16px)
+    const last = el.firstChild; if (last.data.trim().split(/\s+/).length > 3) last.data = last.data.replace(/\s+(\S+)\s*$/, '\u00a0$1');
+    if (lone()) el.style.textWrap = 'wrap';
+    for (let k = 1; k <= 6 && lone(); k++) el.style.fontSize = Math.max(16, base * (1 - k * .02)).toFixed(2) + 'px';
   }
-  const fitText = () => ['#giftWish', '#giftNote', '#learnTitle', '#learnBody'].forEach((s) => noWidows($(s)));
+  const fitText = () => ['#giftWish', '#giftNote', '#learnTitle', '#learnSource', '#learnBody', '#learnTry'].forEach((s) => noWidows($(s)));
   addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitText, 120); });
   let fitT;
-  function show(n) {
-    const w = W[n - 1]; current = n;
+  // mark the open door whose wish is on the card
+  const mark = () => grid.querySelectorAll('.slot').forEach((li) => { const me = +li.dataset.n === current; li.classList.toggle('current', me); const c = li.querySelector('.cavity'); if (me) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
+  function show(n, again = false) {
+    const w = W[n - 1]; current = n; mark(); window.dispatchEvent(new Event('doors:sync'));
+    card.classList.toggle('again', again);
     card.classList.remove('idle');
     card.classList.toggle('final', n === 25);
-    text.track.innerHTML = `✦ Door <span>${String(n).padStart(2, '0')}</span> / 25`;
+    const [cat, tip] = window.PRACTICE[n];
+    text.track.innerHTML = `✦ Door <span>${n}</span> · <span>${cat}</span>`;
     $('#giftIcon').innerHTML = svg(w.icon);
     text.wish.innerHTML = w.finally ? `${w.wish}<em>${w.finally}</em>` : w.wish;
     text.note.textContent = w.note;
     const L = (window.LEARN || {})[n] || {};
-    $('#learnTitle').textContent = L.rule || ''; $('#learnSource').textContent = L.source || ''; $('#learnBody').textContent = L.body || '';
+    $('#learnTitle').textContent = L.rule || ''; $('#learnSource').textContent = L.source || ''; $('#learnBody').textContent = L.body || ''; $('#learnTry').textContent = tip;
     $('#giftLearn').hidden = !L.rule;
     $('#share').hidden = false;
     $("#prev").disabled = n === 1; $('#next').disabled = n === 25;
@@ -216,7 +224,9 @@
     // when the panel sits above the doors (small screens) bring it into view
     const r = card.getBoundingClientRect();
     fit(); fitText();
-    if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: revealEl.classList.contains('tall') ? 'start' : 'center' });
+    const go2 = (el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 24, behavior: reduce ? 'auto' : 'smooth' });
+    if (wide.matches) { if (r.top < -60) go2(document.querySelector('.layout')); }
+    else if (r.top < 0 || r.top > innerHeight * .4) go2(card);
     if (n === 25) setTimeout(() => { const b = card.getBoundingClientRect();
       sparkle(b.left + b.width / 2, b.top + 150, 40, 300, true); }, 600);
   }

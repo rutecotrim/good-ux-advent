@@ -119,8 +119,6 @@ export function startHero(canvas, { reduce = false } = {}) {
     const cluster = (x, y, flip) => {
       const g = new THREE.Group(); g.position.set(x, -y, 20);
       [[0, 0, 24, GOLD], [flip * 33, 12, 17, WINE], [flip * 12, 34, 14, IVORY]].forEach(([dx, dy, r, c]) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), baubleMat(c)); m.position.set(dx, -dy, 0); g.add(m); });
-      const t = new THREE.Mesh(new RoundedBoxGeometry(11, 52, 3, 2, 1), M.gold); t.position.set(flip * -16, -42, -2); t.rotation.z = flip * .45; g.add(t);
-      const t2 = t.clone(); t2.position.set(flip * 10, -48, -2); t2.rotation.z = flip * -.2; g.add(t2);
       root.add(g);
     };
     cluster(cLeft + 8, cTop + 10, 1); cluster(cLeft + cW - 8, cTop + 10, -1);
