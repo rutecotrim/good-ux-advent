@@ -39,9 +39,9 @@ window.SCENE = (() => {
 
   // ---- the gift on the card: the lid flies off, the object rises, ornaments burst out and drift down
   function gift(stage) {
-    stage.innerHTML = '<div class="g"><img class="g-box" alt="" width="240" height="250"><i class="g-beam"></i><div class="g-back"></div><i class="g-halo"></i><div class="g-icon"></div><img class="g-lid" alt="" width="240" height="250"><i class="g-mouth"></i><div class="g-fx"></div></div>';
-    const q = (s) => stage.querySelector(s), box = q('.g-box'), lid = q('.g-lid'), icon = q('.g-icon'), fx = q('.g-fx'), U = 62; let live = [], run = 0;
-    const paint = (tone) => { box.src = `img/gift-${tone}-box.webp`; lid.src = `img/gift-${tone}-lid.webp`; };
+    stage.innerHTML = '<div class="g"><img class="g-box" alt="" width="240" height="250"><i class="g-beam"></i><div class="g-back"></div><i class="g-halo"></i><i class="g-mouth"></i><div class="g-icon"></div><img class="g-front" alt="" width="240" height="250"><img class="g-lid" alt="" width="240" height="250"><div class="g-fx"></div></div>';
+    const q = (s) => stage.querySelector(s), box = q('.g-box'), front = q('.g-front'), lid = q('.g-lid'), icon = q('.g-icon'), fx = q('.g-fx'), U = 62; let live = [], run = 0;
+    const paint = (tone) => { box.src = `img/gift-${tone}-box.webp`; front.src = `img/gift-${tone}-front.webp`; lid.src = `img/gift-${tone}-lid.webp`; };
     const stop = () => { run++; live.forEach((a) => a.cancel()); live = []; fx.textContent = q('.g-back').textContent = ''; };
     const go = (el, frames, opt) => { const a = el.animate(frames, { fill: 'both', ...opt }); live.push(a); return a; };
     // a thrown object as keyframes: up fast, then a slow drift down
@@ -55,12 +55,12 @@ window.SCENE = (() => {
       icon.style.backgroundImage = `url(img/icon-${n}.webp)`; icon.style.backgroundSize = '100% 100%'; icon.style.backgroundPosition = '0 0';
       if (reduce) return;
       const shake = Array.from({ length: 9 }, (_, i) => ({ transform: `translateX(${i % 8 ? (i % 2 ? 1 : -1) * i * .35 : 0}px)` }));
-      go(box, shake, { duration: 450 }); 
+      go(box, shake, { duration: 450 }); go(front, shake, { duration: 450 });
       go(lid, [{ transform: 'none', opacity: 1 }, { transform: 'translate(2px,-7px) rotate(-3deg)', offset: .22, easing: 'cubic-bezier(.15,.7,.4,1)' }, { transform: 'translate(98px,-84px) rotate(48deg) scale(.86)', opacity: 1, offset: .66 }, { transform: 'translate(118px,-70px) rotate(74deg) scale(.2)', opacity: 0 }], { duration: 1500 });
       go(q('.g-mouth'), [{ opacity: 0 }, { opacity: 1, offset: .5 }, { opacity: .85 }], { duration: 900, delay: 300 });
       go(q('.g-beam'), [{ opacity: 0 }, { opacity: .8, offset: .4 }, { opacity: .25 }], { duration: 2200, delay: 350 });
       go(q('.g-halo'), [{ opacity: 0 }, { opacity: 1 }], { duration: 1200, delay: 800 });
-      go(icon, [{ transform: 'translateY(100px) scale(.12)', opacity: 0 }, { opacity: 1, offset: .15 }, { transform: 'none', opacity: 1 }], { duration: 1300, delay: 620, easing: 'cubic-bezier(.16,.84,.3,1)' });
+      go(icon, [{ transform: 'translateY(112px) scale(.3)', opacity: 0 }, { opacity: 1, offset: .08 }, { transform: 'none', opacity: 1 }], { duration: 1300, delay: 620, easing: 'cubic-bezier(.16,.84,.3,1)' });
       // one full turn while it rises, slowing to a stop facing you
       sheet(n).then((src) => {
         if (!src || me !== run) return; const T = 2300, t0 = performance.now(); useSheet(icon, src); view(icon, 0);
