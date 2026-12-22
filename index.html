@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23551126'/%3E%3Cpath d='m24 8 4.6 10 10.4 1.2-7.8 7 2.2 10.3L24 31l-9.4 5.5 2.2-10.3-7.8-7L19.400 18z' fill='%23d9b878'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=JSON.parse(localStorage.getItem('goodux-theme'));if(!t&&matchMedia('(prefers-contrast: more)').matches)t='hc';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <link rel="stylesheet" href="styles.css">
@@ -18,10 +19,16 @@
 <canvas id="hero3d" aria-hidden="true"></canvas>
 
 
+<a class="skip" href="#calendar">Skip to the calendar</a>
+<div class="toggles" role="group" aria-label="Display and sound settings">
+    <button class="sound" id="theme" type="button" aria-pressed="false">
+      <svg class="sound-ico" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span class="sound-txt">High contrast</span><span class="sound-st" aria-hidden="true">Off</span>
+    </button>
+    <button class="sound" id="sound" type="button" aria-pressed="true">
+      <span class="sound-ico" aria-hidden="true">♪</span><span class="sound-txt">Sound</span><span class="sound-st" aria-hidden="true">On</span>
+    </button>
+  </div>
 <header class="hero">
-  <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Toggle sound">
-    <span class="sound-ico" aria-hidden="true">♪</span><span class="sound-txt">Sound on</span>
-  </button>
   <p class="eyebrow"><span>The UX Wishlist</span><i aria-hidden="true">✦</i><span>Advent Calendar</span></p>
   <h1>
     <span class="h-top">All I want for Christmas is…</span>
@@ -33,7 +40,7 @@
 
 <main>
   <div class="layout">
-  <section class="cabinet" aria-labelledby="cal-title">
+  <section class="cabinet" id="calendar" tabindex="-1" aria-labelledby="cal-title">
     <h2 id="cal-title" class="sr-only">The advent calendar: 25 doors: 24 wishes and one last surprise</h2>
     <div class="grid" id="grid"></div>
   </section>
@@ -69,7 +76,7 @@
   </div>
 
   <section class="progress" aria-live="polite">
-    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+    <div class="bar" role="progressbar" aria-label="Doors unwrapped" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
     <p id="progressTxt">0 of 25 doors unwrapped</p>
     <button type="button" class="ghost" id="reset">Rewrap all the doors</button>
   </section>
