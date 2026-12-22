@@ -28,28 +28,48 @@
   const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
   idle(load3d); idle(loadHero); idle(loadCabinet);
 
-  // ---- tiny bell synth: original pentatonic chimes, no melody borrowed from anywhere
-  let ac;
-  const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
-  function bell(freq, t0 = 0, vol = .12) {
-    if (!soundOn) return;
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === 'suspended') ac.resume();
-      const t = ac.currentTime + t0;
-      [[1, 1], [2.76, .35], [5.4, .12]].forEach(([m, g]) => {
-        const o = ac.createOscillator(), a = ac.createGain();
-        o.type = 'sine'; o.frequency.value = freq * m;
-        a.gain.setValueAtTime(0, t);
-        a.gain.linearRampToValueAtTime(vol * g, t + .01);
-        a.gain.exponentialRampToValueAtTime(.0001, t + 1.8 / m ** .4);
-        o.connect(a).connect(ac.destination); o.start(t); o.stop(t + 2);
-      });
-    } catch {}
+  // ---- sound: Tone.js (vendored, MIT), loaded lazily. Original pentatonic phrases, no melody borrowed from anywhere.
+  // Glass: bright FM "crystal" notes with a long reverb tail. Choir: a slow-swelling pad of stacked open fifths.
+  const GLASS = ['C6', 'D6', 'E6', 'G6', 'A6', 'C7', 'D7', 'E7'];
+  const CHOIR = ['C4', 'D4', 'E4', 'G4', 'A4'];
+  let toneP, fx;
+  const loadTone = () => toneP || (toneP = new Promise((res) => {
+    const s = document.createElement('script'); s.src = 'vendor/Tone.js'; s.onload = () => res(window.Tone); s.onerror = () => res(null); document.head.appendChild(s);
+  }));
+  idle(loadTone);
+  async function sound() {
+    const T = await loadTone(); if (!T) return null;
+    if (T.context.state !== 'running') await T.start();
+    if (fx) return fx;
+    const rev = new T.Reverb({ decay: 6, preDelay: .03, wet: .55 }); await rev.generate();
+    const echo = new T.FeedbackDelay({ delayTime: .26, feedback: .3, wet: .2 });
+    const chorus = new T.Chorus(2.2, 3.5, .6).start();
+    const out = new T.Volume(-2).toDestination();
+    const glass = new T.PolySynth(T.FMSynth, {
+      harmonicity: 3.01, modulationIndex: 1.8, oscillator: { type: 'sine' }, modulation: { type: 'sine' },
+      envelope: { attack: .004, decay: 1.4, sustain: 0, release: 1.8 }, modulationEnvelope: { attack: .002, decay: .6, sustain: 0, release: .9 },
+    }); glass.maxPolyphony = 24; glass.volume.value = -7; glass.chain(echo, rev, out);
+    const choir = new T.PolySynth(T.Synth, {
+      oscillator: { type: 'fatsine', count: 3, spread: 22 }, envelope: { attack: 1.1, decay: .6, sustain: .75, release: 2.8 },
+    }); choir.maxPolyphony = 12; choir.volume.value = -17; choir.chain(chorus, rev, out);
+    return (fx = { T, glass, choir });
   }
-  const chimeFor = (n) => n === 25
-    ? SCALE.forEach((f, i) => bell(f, i * .11, .11))
-    : (bell(SCALE[n % SCALE.length]), bell(SCALE[(n + 2) % SCALE.length] / 2, .14, .07));
+  async function glassNote(note, delay = 0, vel = .7) {
+    if (!soundOn) return; const s = await sound(); if (!s) return;
+    s.glass.triggerAttackRelease(note, '4n', s.T.now() + delay + .02, vel);
+  }
+  async function swell(root, big = false) {                   // open fifths + octave, rising softly
+    if (!soundOn) return; const s = await sound(); if (!s) return;
+    const f = s.T.Frequency(root), chord = [f.transpose(0), f.transpose(7), f.transpose(12), f.transpose(19), ...(big ? [f.transpose(24), f.transpose(28)] : [])].map((x) => x.toNote());
+    s.choir.triggerAttackRelease(chord, big ? 4.5 : 2.6, s.T.now() + .03, big ? .6 : .45);
+  }
+  const chimeFor = (n) => {
+    if (!soundOn) return;
+    if (n === 25) { GLASS.forEach((g, i) => glassNote(g, i * .13, .75)); swell('C3', true); return; }
+    const k = n % GLASS.length;
+    glassNote(GLASS[k], 0, .8); glassNote(GLASS[(k + 2) % GLASS.length], .16, .55); glassNote(GLASS[(k + 4) % GLASS.length], .32, .45);
+    swell(CHOIR[n % CHOIR.length]);
+  };
 
   // ---- build the calendar
   let rowEl;
@@ -199,7 +219,7 @@
   const sb = $('#sound');
   const paintSound = () => { sb.setAttribute('aria-pressed', soundOn); sb.querySelector('.sound-txt').textContent = soundOn ? 'Sound on' : 'Sound off'; };
   paintSound();
-  sb.onclick = () => { soundOn = !soundOn; store.set(SKEY, soundOn); paintSound(); if (soundOn) bell(SCALE[4]); };
+  sb.onclick = () => { soundOn = !soundOn; store.set(SKEY, soundOn); paintSound(); if (soundOn) { glassNote('G6'); swell('C3'); } };
 
   // ---- drifting gold dust
   const cv = $('#dust'), cx = cv.getContext('2d');
