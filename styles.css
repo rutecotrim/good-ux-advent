@@ -297,6 +297,18 @@ footer{text-align:center;padding:56px 20px 64px}
 /* ---------- things burst out of the gift: the canvas is larger than the stage square ---------- */
 .stage{z-index:3}
 .gift.has3d .stage canvas{inset:auto;left:-110px;top:-90px;width:calc(100% + 220px);height:calc(100% + 110px)}
+
+/* ---------- the calendar is drawn in WebGL (cabinet3d.js); the DOM doors stay as transparent hit areas ---------- */
+.cabinet{isolation:isolate}
+.cab3d{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
+.cabinet .grid{position:relative;z-index:1}
+.cabinet .grid.gl{background:none!important;box-shadow:none!important}
+.grid.gl .door{background:none!important;box-shadow:none!important;border-color:transparent!important}
+.grid.gl .door>*,.grid.gl .door::before,.grid.gl .door::after{opacity:0!important}
+.grid.gl .slot.open .door{transform:none}
+.grid.gl .cavity{background:none!important;box-shadow:none!important;border-color:transparent!important}
+.grid.gl .cavity>*,.grid.gl .cavity::before,.grid.gl .cavity::after{opacity:0!important}
+.grid.gl .slot.open .cavity{pointer-events:auto}
 @media (prefers-reduced-motion:reduce){.bulb{animation:none}}
 /* ---------- 3D gift stage ---------- */
 .stage{position:relative}
