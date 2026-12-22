@@ -67,7 +67,7 @@ const EXTRAS = [
 ];
 
 export function createGiftStage(canvas, { reduce = false } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.debug.checkShaderErrors = false;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new THREE.Scene();
@@ -78,7 +78,7 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
 
   const glowTex = glowTexture();
   const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 6, 64, 64, 62); r.addColorStop(0, 'rgba(20,0,8,.55)'); r.addColorStop(1, 'rgba(20,0,8,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
-  const goldMat = new THREE.MeshPhysicalMaterial({ color: 0xc99a3e, metalness: 1, roughness: .3, clearcoat: .6, side: THREE.DoubleSide });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xc99a3e, metalness: 1, roughness: .28 });
   let root, lid, glow, beam, pts, icon, iconGlow, confetti, cdata, final = false, burst = [];
   let mode = 'idle', t0 = 0, last = 0, raf = 0, visible = true;
   const dummy = new THREE.Object3D();
@@ -232,6 +232,8 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
 
   size();
   return {
+    // compile everything in the background before the box is shown, burst included, so opening a door never stutters
+    ready() { build('burgundy', true); return renderer.compileAsync(scene, camera); },
     idle(tone = 'burgundy') { mode = 'idle'; build(tone, false); draw(performance.now()); start(); },
     play(tone, inner, isFinal) {
       build(tone, true); setIcon(inner, isFinal); mode = 'open'; t0 = performance.now(); last = 0;
