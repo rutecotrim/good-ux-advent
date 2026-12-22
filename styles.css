@@ -24,13 +24,13 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 
 /* ---------- hero ---------- */
 .hero{text-align:center;padding:clamp(56px,9vw,96px) 20px 8px;max-width:960px;margin:0 auto}
-.sound{position:absolute;top:18px;right:18px;display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border:1px solid rgba(217,184,120,.4);border-radius:99px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);transition:.3s}
+.sound{position:absolute;top:18px;right:18px;display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border:1px solid rgba(217,184,120,.4);border-radius:99px;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);transition:.3s}
 .sound:hover{background:rgba(217,184,120,.12);border-color:var(--gold)}
 .sound[aria-pressed="false"]{opacity:.6}
 .sound[aria-pressed="false"] .sound-ico{text-decoration:line-through}
 .sound-ico{font-family:var(--serif);font-size:18px;line-height:1}
-.eyebrow{display:flex;gap:14px;align-items:center;justify-content:center;font-size:12px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
-.eyebrow i{font-style:normal;font-size:9px;opacity:.8}
+.eyebrow{display:flex;gap:14px;align-items:center;justify-content:center;font-size:14px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
+.eyebrow i{font-style:normal;font-size:14px;opacity:.8}
 h1{font-family:var(--serif);font-weight:500;line-height:.95}
 .h-top{display:block;font-style:italic;font-weight:400;font-size:clamp(22px,4.4vw,40px);letter-spacing:.02em;color:var(--ivory-2)}
 .h-big{
@@ -41,11 +41,6 @@ h1{font-family:var(--serif);font-weight:500;line-height:.95}
 }
 @keyframes foil{to{background-position:-220% 0}}
 .sub{font-family:var(--serif);font-style:italic;font-size:clamp(19px,2.6vw,26px);color:var(--beige);max-width:34ch;margin:22px auto 0;line-height:1.35}
-.stave{display:block;width:min(560px,86%);height:auto;margin:30px auto 0;color:var(--gold);overflow:visible}
-.stave-notes g{transform-origin:center;animation:bob 3.6s ease-in-out infinite}
-.stave-notes g:nth-child(2){animation-delay:.3s}.stave-notes g:nth-child(3){animation-delay:.6s}
-.stave-notes g:nth-child(4){animation-delay:.9s}.stave-notes g:nth-child(5){animation-delay:1.2s}.stave-notes g:nth-child(6){animation-delay:1.5s}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
 /* ---------- cabinet ---------- */
 main{padding:28px 16px 12px}
@@ -57,7 +52,7 @@ main{padding:28px 16px 12px}
 }
 .cabinet::before,.cabinet::after{content:"✦";position:absolute;top:-30px;color:var(--gold);font-size:14px;opacity:.9}
 .cabinet::before{left:12px}.cabinet::after{right:12px}
-.grid{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(6px,1.1vw,12px);
+.grid{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(6px,1.1vw,12px);
   padding:clamp(6px,1.1vw,12px);background:linear-gradient(180deg,#2a0612,#3b0a1a);border-radius:6px;box-shadow:inset 0 3px 14px rgba(0,0,0,.6)}
 .slot{position:relative;aspect-ratio:4/5;perspective:1000px}
 
@@ -69,7 +64,7 @@ main{padding:28px 16px 12px}
   color:var(--wine-800);
 }
 .cavity svg{width:46%;height:auto;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 0 rgba(255,240,200,.5))}
-.cavity .cav-n{position:absolute;bottom:7%;font-family:var(--serif);font-style:italic;font-size:clamp(11px,1.4vw,15px);letter-spacing:.1em;opacity:.7}
+.cavity .cav-n{position:absolute;bottom:7%;font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.4vw,15px);letter-spacing:.1em;opacity:.7}
 .slot.open .cavity{pointer-events:auto;cursor:pointer;transition:transform .35s var(--ease)}
 .slot.open .cavity:hover{transform:scale(1.03)}
 .slot:not(.open) .cavity svg,.slot:not(.open) .cav-n{opacity:0}
@@ -135,7 +130,7 @@ main{padding:28px 16px 12px}
 .slot.grand .door::before{border-color:rgba(90,50,10,.4)}
 .slot.grand .door::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);transform:translateX(-80%);animation:sweep 4.6s ease-in-out infinite;pointer-events:none}
 .slot.grand .seal b{font-size:clamp(18px,3vw,30px)}
-.slot.grand .seal::after{content:"✦";position:absolute;top:-9px;left:50%;translate:-50% 0;font-size:11px;color:var(--gold-hi);text-shadow:0 0 8px var(--gold-hi)}
+.slot.grand .seal::after{content:"✦";position:absolute;top:-9px;left:50%;translate:-50% 0;font-size:14px;color:var(--gold-hi);text-shadow:0 0 8px var(--gold-hi)}
 .slot.open.grand .door::after{display:none}
 .slot.grand .door{transform-origin:left center}
 @keyframes glow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
@@ -154,25 +149,21 @@ main{padding:28px 16px 12px}
 .bar{height:3px;background:rgba(217,184,120,.2);border-radius:3px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold-lo),var(--gold-hi));transition:width .7s var(--ease)}
 .progress p{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--beige);margin-top:14px}
-.ghost{margin-top:10px;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);opacity:.7;padding:8px 10px;border-bottom:1px solid transparent;transition:.25s}
-.ghost:hover{opacity:1;border-color:var(--gold)}
+.ghost{margin-top:10px;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);padding:12px 22px;border:1px solid rgba(217,184,120,.55);border-radius:99px;background:rgba(217,184,120,.06);cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .2s}
+.ghost:hover{background:rgba(217,184,120,.16);border-color:var(--gold-hi);color:var(--gold-hi)}
+.ghost:active{transform:scale(.97)}
 footer{text-align:center;padding:56px 20px 64px}
 .foot-line{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--gold)}
 .foot-line span{font-style:normal;opacity:.8;margin:0 6px}
-.foot-small{font-size:12px;letter-spacing:.06em;color:rgba(227,211,184,.55);margin-top:10px}
+.foot-small{font-size:14px;letter-spacing:.06em;color:rgba(227,211,184,.55);margin-top:10px}
 
 /* ---------- gift dialog ---------- */
-.gift-dialog{border:0;background:transparent;padding:16px;max-width:none;max-height:none;width:100%;height:100%;margin:0;overflow:auto;
-  display:none;place-items:center;color:inherit}
-.gift-dialog[open]{display:grid}
-.gift-dialog::backdrop{background:radial-gradient(circle at 50% 40%,rgba(94,20,41,.82),rgba(30,4,12,.94));backdrop-filter:blur(6px)}
 .gift{
-  position:relative;width:min(520px,100%);padding:clamp(34px,6vw,52px) clamp(24px,5vw,48px) 28px;text-align:center;color:var(--wine-800);
+  position:relative;width:100%;padding:30px clamp(22px,4vw,38px) 22px;text-align:center;color:var(--wine-800);
   background:
     radial-gradient(120% 60% at 50% 0%,rgba(255,255,255,.7),transparent 60%),
     linear-gradient(170deg,#fffaf0,var(--ivory) 50%,var(--ivory-2));
   border-radius:6px;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 1px rgba(217,184,120,.9);
-  animation:unwrap .85s var(--ease) both;
 }
 .gift::before{content:"";position:absolute;inset:10px;border:1px solid var(--gold-lo);border-radius:3px;pointer-events:none;opacity:.7}
 .gift::after{content:"";position:absolute;inset:15px;border:1px solid rgba(169,132,67,.35);border-radius:2px;pointer-events:none}
@@ -182,10 +173,7 @@ footer{text-align:center;padding:56px 20px 64px}
   100%{transform:none}
 }
 .gift > *{position:relative;z-index:1}
-.gift .close{position:absolute;top:22px;right:22px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--wine-700);transition:.25s;z-index:3}
-.gift .close:hover{background:rgba(94,20,41,.08);transform:rotate(90deg)}
-.close svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
-.track{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lo);font-weight:400}
+.track{font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--gold-lo);font-weight:400}
 .track span{font-family:var(--serif);font-size:15px;letter-spacing:0}
 .medal{
   width:112px;height:112px;margin:22px auto 20px;border-radius:50%;display:grid;place-items:center;
@@ -198,9 +186,9 @@ footer{text-align:center;padding:56px 20px 64px}
 .lead{font-family:var(--serif);font-style:italic;font-size:clamp(19px,3.6vw,23px);color:var(--wine-600)}
 .wish{font-family:var(--serif);font-weight:600;font-size:clamp(31px,6.6vw,46px);line-height:1.05;margin:8px 0 16px;color:var(--wine-800);text-wrap:balance}
 .wish em{display:block;font-style:italic;font-weight:500;color:var(--gold-lo);margin-top:6px}
-.note{font-size:15.500px;line-height:1.6;color:#5c3a40;max-width:36ch;margin:0 auto;font-weight:400;text-wrap:pretty}
+.note{font-size:15.5px;line-height:1.6;color:#5c3a40;max-width:36ch;margin:0 auto;font-weight:400;text-wrap:pretty}
 .gift-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:30px;padding-top:18px;border-top:1px solid rgba(169,132,67,.45)}
-.gift-nav button{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--wine-700);padding:10px 12px;border-radius:99px;transition:.25s}
+.gift-nav button{font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--wine-700);padding:10px 12px;border-radius:99px;transition:.25s}
 .gift-nav button:hover{background:rgba(94,20,41,.08)}
 .gift-nav .share{border:1px solid var(--gold-lo);padding:10px 18px}
 .gift-nav .share:hover{background:var(--wine-800);color:var(--gold-hi);border-color:var(--wine-800)}
@@ -213,7 +201,7 @@ footer{text-align:center;padding:56px 20px 64px}
   box-shadow:0 30px 100px rgba(0,0,0,.7),0 0 0 1px var(--gold),0 0 90px rgba(217,184,120,.35);
 }
 .gift.final::before,.gift.final::after{border-color:var(--gold)}
-.final .close,.final .lead,.final .gift-nav button{color:var(--gold-hi)}
+.final .lead,.final .gift-nav button{color:var(--gold-hi)}
 .final .track{color:var(--gold)}
 .final .medal{background:radial-gradient(circle at 35% 30%,#fff3c9,var(--gold) 55%,var(--gold-lo));color:var(--wine-800);box-shadow:0 0 0 4px var(--wine-800),0 0 0 5.500px var(--gold-hi),0 0 40px rgba(241,219,164,.6);animation:pop .9s .25s var(--ease) both,throb 3s 1.3s ease-in-out infinite}
 @keyframes throb{50%{box-shadow:0 0 0 4px var(--wine-800),0 0 0 5.500px var(--gold-hi),0 0 70px rgba(241,219,164,.9)}}
@@ -226,16 +214,17 @@ footer{text-align:center;padding:56px 20px 64px}
 .final .gift-nav .share{border-color:var(--gold)}
 .final .gift-nav .share:hover{background:var(--gold);color:var(--wine-900)}
 
-.toast{position:fixed;left:50%;bottom:28px;translate:-50% 30px;opacity:0;pointer-events:none;z-index:100;background:var(--ivory);color:var(--wine-800);padding:12px 22px;border-radius:99px;font-size:13px;letter-spacing:.06em;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 1px var(--gold);transition:.4s var(--ease)}
+.toast{position:fixed;left:50%;bottom:28px;translate:-50% 30px;opacity:0;pointer-events:none;z-index:100;background:var(--ivory);color:var(--wine-800);padding:12px 22px;border-radius:99px;font-size:14px;letter-spacing:.06em;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 1px var(--gold);transition:.4s var(--ease)}
 .toast.show{opacity:1;translate:-50% 0}
 
 /* ---------- responsive ---------- */
-@media (max-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:900px){.grid{grid-template-columns:repeat(5,1fr)}}
 @media (max-width:560px){
   .grid{grid-template-columns:repeat(3,1fr)}
+  .slot.grand{grid-column:1/-1;aspect-ratio:3/1}
   .sound{top:10px;right:10px;padding:6px 11px}
   .sound-txt{display:none}
-  .eyebrow{letter-spacing:.2em;font-size:10px;gap:9px}
+  .eyebrow{letter-spacing:.2em;font-size:14px;gap:9px}
   .nav-t{display:none}
 }
 @media (prefers-reduced-motion:reduce){
@@ -243,25 +232,80 @@ footer{text-align:center;padding:56px 20px 64px}
   #dust{display:none}
 }
 
-/* ---------- festive decoration ---------- */
-.garland{position:absolute;top:0;left:0;width:100%;height:clamp(110px,12vw,170px);z-index:2;pointer-events:none;overflow:visible;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
-.bauble{transform-box:fill-box;animation:swing 4.4s ease-in-out infinite;animation-delay:var(--d,0s)}
-.bauble{transform-origin:50% 0}
-@keyframes swing{0%,100%{rotate:-2.500deg}50%{rotate:2.500deg}}
-.hero{padding-top:clamp(100px,12vw,140px)}
-.lights{position:absolute;left:0;top:-26px;width:100%;height:auto;z-index:3;pointer-events:none;overflow:visible}
-.bulb{animation:twinkle 2.6s ease-in-out infinite;filter:drop-shadow(0 0 5px var(--c,#f1dba4))}
-@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
-.bow-top{position:absolute;left:50%;top:-58px;translate:-50% 0;width:clamp(96px,13vw,150px);height:auto;z-index:4;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(0,0,0,.4))}
-.holly{position:absolute;width:clamp(70px,10vw,124px);height:auto;z-index:4;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
-.h-tl{top:-22px;left:-26px;rotate:-14deg}
-.h-tr{top:-22px;right:-26px;scale:-1 1;rotate:-14deg}
-.h-bl{bottom:-26px;left:-26px;scale:1 -1;rotate:-14deg}
-.h-br{bottom:-26px;right:-26px;scale:-1 -1;rotate:-14deg}
+/* ---------- festive decoration (the decoration itself is real 3D, see hero3d.js) ---------- */
+.hero{padding-top:170px}
 .cabinet::before,.cabinet::after{content:none}
 .foot-orn{display:block;width:min(320px,70%);height:auto;margin:0 auto 18px}
-@media (max-width:560px){.holly{width:56px}.h-tl,.h-tr{top:-18px}.h-tl,.h-bl{left:-12px}.h-tr,.h-br{right:-12px}}
 @media (prefers-reduced-motion:reduce){.bauble,.bulb{animation:none}}
+/* ---------- 3D hanging baubles ---------- */
+#hero3d{position:absolute;top:0;left:0;width:100%;height:420px;pointer-events:none;z-index:5}
+@media (max-width:560px){#hero3d{height:420px}}
+
+/* ---------- inline reveal (no overlay) ---------- */
+.layout{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:44px;align-items:start}
+.layout .cabinet{max-width:none;margin:0}
+.reveal{position:sticky;top:18px}
+.stage{position:relative;height:300px;margin:4px auto 0;width:100%}
+.stage canvas{display:none}
+.gift.has3d .stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gift.has3d .medal{display:none}
+.gift:not(.has3d) .stage{height:auto;margin:18px 0 8px}
+.gift-text.in{animation:textIn .7s .9s var(--ease) both}
+@keyframes textIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.gift.final .lead{color:var(--gold-hi)}
+.gift .wish{min-height:1.05em}
+.gift.idle .lead,.gift.idle .gift-nav{display:none}
+.gift.idle .wish{margin-top:0}
+.gift-extra{display:flex;justify-content:center;gap:6px;margin-top:6px}
+.gift-extra .ghost{color:var(--wine-700);border-color:rgba(94,20,41,.35);background:rgba(94,20,41,.04);margin-top:6px}
+.gift.final .gift-extra .ghost{color:var(--gold-hi)}
+.gift-extra .ghost:hover{border-color:currentColor;background:rgba(94,20,41,.1);color:var(--wine-700)}
+.gift-extra .back{display:none}
+.gift.idle .note{max-width:30ch}
+@media (max-height:800px){.stage{height:240px}.gift-nav{margin-top:18px}}
+@media (max-width:1180px){
+  .layout{grid-template-columns:1fr;max-width:1060px;gap:30px}
+  .reveal{position:static;order:-1;max-width:480px;margin:0 auto;width:100%}
+  .gift-extra .back{display:inline-block}
+}
+@media (max-width:560px){.stage{height:260px}.nav-t{display:none}}
+
+.gift-nav button{white-space:nowrap;letter-spacing:.12em;padding:10px 10px}
+.gift-nav .share{padding:10px 14px}
+.gift.final .wish{font-size:clamp(44px,5.2vw,66px)}
+@media (max-width:1180px){.gift.final .wish{font-size:clamp(46px,9vw,72px)}}
+
+/* ---------- "Today you learned" ---------- */
+.learn{margin:20px 0 0;padding:14px 16px 16px;text-align:left;border-left:2px solid var(--gold-lo);background:rgba(94,20,41,.06);border-radius:0 4px 4px 0}
+.learn[hidden]{display:none}
+.learn-k{font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-lo);font-weight:500}
+.learn-t{font-family:var(--serif);font-weight:600;font-size:21px;line-height:1.15;color:var(--wine-800);margin:6px 0 2px}
+.learn-s{font-size:14px;letter-spacing:.04em;color:var(--wine-600);font-style:italic;font-family:var(--serif);font-size:15px}
+.learn-b{font-size:14.5px;line-height:1.55;color:#4a3036;margin-top:8px;font-weight:400}
+.gift.final .learn{background:rgba(217,184,120,.1);border-color:var(--gold)}
+.gift.final .learn-k,.gift.final .learn-s{color:var(--gold)}
+.gift.final .learn-t{color:var(--gold-hi)}
+.gift.final .learn-b{color:var(--beige)}
+.gift.final .wish{font-size:clamp(34px,3.4vw,46px);line-height:1.08}
+.gift.final .wish em{font-size:.62em}
+@media (max-width:1180px){.gift.final .wish{font-size:clamp(34px,7vw,52px)}}
+
+/* ---------- things burst out of the gift: the canvas is larger than the stage square ---------- */
+.stage{z-index:3}
+.gift.has3d .stage canvas{inset:auto;left:-110px;top:-90px;width:calc(100% + 220px);height:calc(100% + 110px)}
+
+/* ---------- the calendar is drawn in WebGL (cabinet3d.js); the DOM doors stay as transparent hit areas ---------- */
+.cabinet{isolation:isolate}
+.cab3d{position:absolute;left:0;top:0;pointer-events:none;z-index:0}
+.cabinet .grid{position:relative;z-index:1}
+.cabinet .grid.gl{background:none!important;box-shadow:none!important}
+.grid.gl .door{background:none!important;box-shadow:none!important;border-color:transparent!important}
+.grid.gl .door>*,.grid.gl .door::before,.grid.gl .door::after{opacity:0!important}
+.grid.gl .slot.open .door{transform:none}
+.grid.gl .cavity{background:none!important;box-shadow:none!important;border-color:transparent!important}
+.grid.gl .cavity>*,.grid.gl .cavity::before,.grid.gl .cavity::after{opacity:0!important}
+.grid.gl .slot.open .cavity{pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.bulb{animation:none}}
 /* ---------- 3D gift stage ---------- */
 .stage{position:relative}
 .stage canvas{display:none}
@@ -273,7 +317,7 @@ footer{text-align:center;padding:56px 20px 64px}
 @media (max-width:560px){.gift.has3d .stage{height:240px}}
 
 /* ---------- 3D hanging baubles ---------- */
-#hero3d{position:absolute;top:0;left:0;width:100%;height:clamp(460px,52vw,640px);pointer-events:none;z-index:1}
-@media (max-width:560px){#hero3d{height:420px}}
+#hero3d{position:absolute;top:0;left:0;width:100%;height:420px;pointer-events:none;z-index:1}
 /* door 24: the 3D star replaces the flat medal */
 .gift.has3d.final .medal{display:none}
+.sub{margin-bottom:64px!important}

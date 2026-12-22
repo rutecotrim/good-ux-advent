@@ -71,7 +71,139 @@ window.WISHES = [
     icon: '<rect x="4" y="13" width="14" height="22" rx="2"/><rect x="30" y="13" width="14" height="22" rx="2"/><path d="M21 24h6m-3-3.500 3.500 3.500-3.500 3.500"/>' },
   { n: 24, wish: "GOOD UX.", finally: "Finally.",
     note: "No tricks. No dark patterns. No treasure maps. Just things that work, for the people who use them. Merry Christmas, and may all your flows be frictionless.",
-    icon: '<path d="m24 4 5.600 12.200 13.400 1.500-10 9 2.800 13.200L24 33l-11.800 6.900L15 26.700l-10-9 13.400-1.500z"/>' }
+    icon: '<path d="m24 4 5.600 12.200 13.400 1.500-10 9 2.800 13.200L24 33l-11.800 6.900L15 26.700l-10-9 13.400-1.500z"/>' },
+  { n: 25, wish: "A platform built for everyone.", finally: "Universal Design.",
+    note: "One last door, and a promise: design for the edges and the middle takes care of itself. Captions, curb cuts, voice control and dark mode all began as accommodations and ended up in everybody's pocket. Build it for everyone from the start, not as an afterthought.",
+    icon: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="14.500" r="2.600"/><path d="M13.500 20.500 24 22.500l10.500-2M24 22.500V31m0 0-5 9m5-9 5 9"/>' }
 ];
-// Scattered, like a real calendar. 24 is always last, and always special.
-window.ORDER = [13,2,19,8,22,5,16,11,1,20,7,15,4,23,10,18,3,12,21,6,14,9,17,24];
+// Scattered, like a real calendar. 25 is always last, and always special.
+window.ORDER = [13,2,19,8,22,5,16,11,1,20,7,15,4,23,10,18,3,12,21,6,14,9,24,17,25];
+
+// What each door teaches: a principle, rule or standard behind the wish.
+window.LEARN = {
+ "1": {
+  "rule": "Signifiers and affordances",
+  "source": "Don Norman, The Design of Everyday Things",
+  "body": "A signifier shows what an element does before anyone touches it. If it looks like a button, people press it; if it doesn't, they hunt. WCAG 1.4.11 (Non-text Contrast) also asks controls to stand out at least 3:1 from their surroundings."
+ },
+ "2": {
+  "rule": "User control and freedom",
+  "source": "Nielsen's heuristic #3",
+  "body": "People make mistakes and change their minds. Clear exits, and a back button that behaves the way people expect, let them recover without losing their place or their work."
+ },
+ "3": {
+  "rule": "Recognition over recall, and no redundant entry",
+  "source": "Nielsen's heuristic #6 · WCAG 3.3.7",
+  "body": "Never make people remember or retype what they already told you. WCAG 2.2 criterion 3.3.7 (Redundant Entry) turns this into a requirement: information entered earlier in a process should be offered again."
+ },
+ "4": {
+  "rule": "Help users recognise, diagnose and recover from errors",
+  "source": "Nielsen's heuristic #9 · WCAG 3.3.1 and 3.3.3",
+  "body": "A good error says what went wrong in plain language and suggests a fix. WCAG requires errors to be identified in text (3.3.1) and, where possible, to come with a suggestion for correcting them (3.3.3)."
+ },
+ "5": {
+  "rule": "Match between the system and the real world",
+  "source": "Nielsen's heuristic #2",
+  "body": "Speak your users' language, not your database's. Good search forgives typos, plurals and synonyms, because it should match what people mean rather than only what happens to be stored."
+ },
+ "6": {
+  "rule": "Consent must be as easy to refuse as to give",
+  "source": "GDPR Article 7(3) · dark patterns",
+  "body": "The GDPR says withdrawing consent must be as easy as giving it, and European regulators treat a hidden or lopsided \"reject\" button as a dark pattern. Equal prominence for Accept and Reject is the honest design."
+ },
+ "7": {
+  "rule": "Contrast (Minimum)",
+  "source": "WCAG 1.4.3 · Level AA",
+  "body": "Normal text needs a contrast ratio of at least 4.5:1 against its background, and large text at least 3:1. It helps people with low vision, and everyone using a phone in sunlight."
+ },
+ "8": {
+  "rule": "Visibility of system status, and response-time limits",
+  "source": "Nielsen's heuristic #1 · Jakob Nielsen's three limits",
+  "body": "About 0.1 s feels instant, about 1 s keeps a person's flow of thought, and about 10 s is the limit of their attention. Past one second show that something is happening; past ten, show real progress."
+ },
+ "9": {
+  "rule": "The \"roach motel\" dark pattern",
+  "source": "Harry Brignull, deceptive.design · CAN-SPAM · GDPR",
+  "body": "A roach motel is easy to get into and hard to leave. Laws such as CAN-SPAM (US) and the GDPR (EU) expect opt-outs to be clear and to actually work, and good designers do it before the law asks."
+ },
+ "10": {
+  "rule": "Fitts's law, the thumb zone and target size",
+  "source": "Paul Fitts, 1954 · WCAG 2.5.8 (Target Size, Minimum)",
+  "body": "The time to hit a target grows with distance and shrinks with size. On a phone the easiest area is the lower half of the screen, and WCAG 2.2 sets a minimum target of 24 by 24 CSS pixels."
+ },
+ "11": {
+  "rule": "Error prevention",
+  "source": "Nielsen's heuristic #5 · WCAG 3.3.2 (Labels or Instructions)",
+  "body": "Even better than a good error message is a design that stops the error happening. Show the password rules before someone types, not after they fail."
+ },
+ "12": {
+  "rule": "Help at the point of need",
+  "source": "Nielsen's heuristic #10",
+  "body": "The best help appears exactly where the question arises. An empty state is a free teaching moment: say what belongs here and offer the very first action."
+ },
+ "13": {
+  "rule": "Flexibility and efficiency of use",
+  "source": "Nielsen's heuristic #7 · Baymard Institute research",
+  "body": "Fast paths should not be blocked by forced detours. Baymard's checkout research repeatedly lists a required account as one of the top reasons people abandon a purchase. Offer guest checkout, and invite an account afterwards."
+ },
+ "14": {
+  "rule": "Colour modes are redesigned, not inverted",
+  "source": "prefers-color-scheme · WCAG 1.4.3",
+  "body": "Dark mode needs its own contrast, elevation and saturation choices, since pure white on pure black can glare and shadows stop working. Respect the person's system setting and still meet the contrast minimums."
+ },
+ "15": {
+  "rule": "Non-text Content",
+  "source": "WCAG 1.1.1 · Level A",
+  "body": "Every meaningful image needs a text alternative that serves the same purpose. Purely decorative images get an empty alt (alt=\"\") so screen readers skip them instead of reading a filename."
+ },
+ "16": {
+  "rule": "Information scent",
+  "source": "Pirolli and Card, 1999 · WCAG 2.4.6 (Headings and Labels)",
+  "body": "People follow \"scent\": labels that smell like the thing they are looking for. WCAG 2.4.6 asks for headings and labels that describe their topic or purpose, in the words your users actually use."
+ },
+ "17": {
+  "rule": "No keyboard trap",
+  "source": "WCAG 2.1.2 · Level A",
+  "body": "If keyboard focus can move into a component, it must be able to move out again. A good modal has a visible close button, closes on Esc, and returns focus to where the person started."
+ },
+ "18": {
+  "rule": "Forgiveness over confirmation",
+  "source": "Nielsen's heuristic #3 · WCAG 3.3.4 (Error Prevention)",
+  "body": "Make the safe path automatic. Autosave, drafts and undo beat \"Are you sure?\" dialogs. For legal, financial and data submissions WCAG 3.3.4 asks for submissions to be reversible, checked or confirmed."
+ },
+ "19": {
+  "rule": "Consistency and standards",
+  "source": "Nielsen's heuristic #4 · Jakob's law · WCAG 3.2.4",
+  "body": "Jakob's law: people spend most of their time on other products, so they expect yours to work the same. Inside a product, a shared component library keeps patterns consistent. WCAG 3.2.4 asks that the same function is labelled the same way."
+ },
+ "20": {
+  "rule": "Test with five users",
+  "source": "Nielsen and Landauer, 1993",
+  "body": "Their research found that five users uncover roughly 85% of the usability problems in a round of testing. Several small rounds, with fixes in between, beat one big study."
+ },
+ "21": {
+  "rule": "Aesthetic and minimalist design",
+  "source": "Nielsen's heuristic #8 · WCAG 2.2.4 (Interruptions, AAA)",
+  "body": "Every extra piece of information competes with the relevant ones. Interrupt only when it is timely and useful. At the highest WCAG level, 2.2.4 lets people postpone or suppress non-emergency interruptions."
+ },
+ "22": {
+  "rule": "Focus Visible",
+  "source": "WCAG 2.4.7 · and 2.4.11 Focus Not Obscured (2.2)",
+  "body": "Anyone using a keyboard must be able to see where they are. WCAG 2.4.7 requires a visible focus indicator, and WCAG 2.2 adds that sticky headers and banners must not completely hide the focused element."
+ },
+ "23": {
+  "rule": "A single source of truth",
+  "source": "Design tokens and design systems",
+  "body": "When design and code share tokens, states and specs in one place, there is nothing left to interpret. Fewer gaps between the two means fewer \"quick questions\" and fewer surprises in review."
+ },
+ "24": {
+  "rule": "The peak-end rule",
+  "source": "Daniel Kahneman and Barbara Fredrickson",
+  "body": "People judge an experience mostly by its most intense moment and by how it ends. Good UX is what you get when every small rule above is kept, and the last step feels as good as the first."
+ },
+ "25": {
+  "rule": "The seven principles of Universal Design",
+  "source": "Ron Mace and colleagues, Center for Universal Design, NC State University, 1997",
+  "body": "Equitable use. Flexibility in use. Simple and intuitive use. Perceptible information. Tolerance for error. Low physical effort. Size and space for approach and use. Designing for the widest range of people is not a special mode. It is the standard."
+ }
+};
