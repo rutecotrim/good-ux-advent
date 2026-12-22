@@ -121,7 +121,7 @@
     text.track.innerHTML = '♪ Your wishlist <span>· 25 tracks</span>';
     text.wish.textContent = 'Pick a door.';
     $('#giftLearn').hidden = true;
-    text.note.textContent = 'Open them in any order, as many as you like. Every door hides a wish from the UX community, and the design principle behind it.';
+    text.note.textContent = 'Open them in order or at random, as many as you like. Every door hides a wish from the UX community, and the design principle behind it.';
     $('#giftIcon').innerHTML = '';
     $('#share').hidden = true;
   }
