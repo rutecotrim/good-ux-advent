@@ -41,7 +41,7 @@ window.SCENE = (() => {
   function gift(stage) {
     stage.innerHTML = '<div class="g"><img class="g-box" alt="" width="240" height="250"><i class="g-beam"></i><div class="g-back"></div><i class="g-halo"></i><i class="g-mouth"></i><div class="g-icon"></div><img class="g-front" alt="" width="240" height="250"><img class="g-lid" alt="" width="240" height="250"><div class="g-fx"></div></div>';
     const q = (s) => stage.querySelector(s), box = q('.g-box'), front = q('.g-front'), lid = q('.g-lid'), icon = q('.g-icon'), fx = q('.g-fx'), U = 62; let live = [], run = 0;
-    const paint = (tone) => { box.src = `img/gift-${tone}-box.webp`; front.src = `img/gift-${tone}-front.webp`; lid.src = `img/gift-${tone}-lid.webp`; };
+    const paint = (tone) => { box.src = `img/gift-${tone}-open.webp`; front.src = `img/gift-${tone}-front.webp`; lid.src = `img/gift-${tone}-lid.webp`; };
     const stop = () => { run++; live.forEach((a) => a.cancel()); live = []; fx.textContent = q('.g-back').textContent = ''; };
     const go = (el, frames, opt) => { const a = el.animate(frames, { fill: 'both', ...opt }); live.push(a); return a; };
     // a thrown object as keyframes: up fast, then a slow drift down
