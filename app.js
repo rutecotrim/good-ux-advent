@@ -172,6 +172,25 @@
   const revealEl = $('#reveal'), cardEl = $('#giftCard');
   const fit = () => revealEl.classList.toggle('tall', cardEl.offsetHeight > innerHeight - 96);
   addEventListener('resize', fit);
+  // never leave a single word alone on a line: shrink the block a little (down to 88%) until it fits
+  function noWidows(el) {
+    if (!el || !el.textContent.trim().includes(' ')) return;
+    el.style.fontSize = '';
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    const lone = () => {
+      const r = document.createRange(), tn = el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild : null; if (!tn) return false;
+      const lines = []; let word = null;
+      const txt = tn.textContent, re = /\S+/g; let m;
+      while ((m = re.exec(txt))) { r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length); const y = Math.round(r.getBoundingClientRect().top); if (!lines.length || lines[lines.length - 1].y !== y) lines.push({ y, words: 0 }); lines[lines.length - 1].words++; }
+      return lines.length > 1 && lines.some((l) => l.words === 1);
+    };
+    el.style.textWrap = '';
+    if (lone()) el.style.textWrap = 'wrap';            // balance can prefer a short first word; plain wrapping fills line 1
+    for (let k = 1; k <= 6 && lone(); k++) el.style.fontSize = (base * (1 - k * .02)).toFixed(2) + 'px';
+  }
+  const fitText = () => ['#giftWish', '#giftNote', '#learnTitle', '#learnBody'].forEach((s) => noWidows($(s)));
+  addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(fitText, 120); });
+  let fitT;
   function show(n) {
     const w = W[n - 1]; current = n;
     card.classList.remove('idle');
@@ -189,7 +208,7 @@
     if (stage3d) stage3d.play(n === 25 ? 'gold' : (slot(n).matches(':nth-child(odd)') ? 'burgundy' : 'ivory'), w.icon, n === 25);
     // when the panel sits above the doors (small screens) bring it into view
     const r = card.getBoundingClientRect();
-    fit();
+    fit(); fitText();
     if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: revealEl.classList.contains('tall') ? 'start' : 'center' });
     if (n === 25) setTimeout(() => { const b = card.getBoundingClientRect();
       sparkle(b.left + b.width / 2, b.top + 150, 40, 300, true); }, 600);
