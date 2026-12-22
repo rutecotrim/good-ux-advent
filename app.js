@@ -181,6 +181,13 @@
   const wide = matchMedia('(min-width:1181px)');
   const fit = () => { revealEl.style.top = Math.min(24, innerHeight - cardEl.offsetHeight - 24) + 'px'; };
   addEventListener('resize', fit);
+  // the toggles stay on screen on desktop; where they would sit on top of the card they fold into two small round buttons once you scroll
+  const tg = $('.toggles'); let tgW = 0;
+  const fold = () => {
+    if (!tg.classList.contains('mini')) tgW = tg.offsetWidth;
+    tg.classList.toggle('mini', matchMedia('(min-width:1181px)').matches && scrollY > 120 && cardEl.getBoundingClientRect().right > innerWidth - tgW - 28);
+  };
+  addEventListener('scroll', fold, { passive: true }); addEventListener('resize', fold); fold();
   // never leave a single word alone on a line: shrink the block a little (down to 88%) until it fits
   function noWidows(el) {
     if (!el || !el.textContent.trim().includes(' ')) return;
@@ -283,11 +290,11 @@
   const tb = $('#theme');
   const paintTheme = () => {
     document.documentElement.dataset.theme = theme;
-    tb.setAttribute('aria-pressed', theme === 'hc'); tb.querySelector('.sound-st').textContent = theme === 'hc' ? 'On' : 'Off';
+    tb.setAttribute('aria-pressed', theme === 'hc'); tb.querySelector('.sound-st').textContent = theme === 'hc' ? 'On' : 'Off'; tb.title = 'High contrast: ' + (theme === 'hc' ? 'on' : 'off');
     window.dispatchEvent(new Event('theme:change'));
   };
   tb.onclick = () => { theme = theme === 'hc' ? 'default' : 'hc'; store.set(THEME_KEY, theme); paintTheme(); toast(theme === 'hc' ? 'High contrast theme on.' : 'Default theme on.'); };
-  const paintSound = () => { sb.setAttribute('aria-pressed', soundOn); sb.querySelector('.sound-st').textContent = soundOn ? 'On' : 'Off'; };
+  const paintSound = () => { sb.setAttribute('aria-pressed', soundOn); sb.querySelector('.sound-st').textContent = soundOn ? 'On' : 'Off'; sb.title = 'Sound: ' + (soundOn ? 'on' : 'off'); };
   paintSound(); paintTheme();
   sb.onclick = () => { soundOn = !soundOn; store.set(SKEY, soundOn); paintSound(); if (soundOn) { glassNote('G6'); swell('C3'); } };
 
