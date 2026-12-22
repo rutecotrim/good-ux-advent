@@ -18,7 +18,7 @@
   let current = null;
 
   // ---- the moving parts live in scene.js; the sound engine is fetched last, when the page is quiet
-  const stage3d = SCENE.gift($('#giftStage'));
+  const stage3d = SCENE.gift($('#giftStage')); SCENE.lights($('#garland'));
   const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1200);
   addEventListener('load', () => setTimeout(() => idle(() => loadTone().then(() => setTimeout(prep, 300))), 800));
 
