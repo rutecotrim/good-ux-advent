@@ -99,8 +99,9 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
         const loop = new THREE.Mesh(new THREE.TorusGeometry(u * .08, rw * .28, 12, 32), rib); loop.scale.set(1.2, 1, .45); loop.position.set(k * u * .09, h * .42, 15); loop.rotation.z = k * .5; door.add(loop);
       }
 
+      door.traverse((m) => { if (m.isMesh) m.material = m.material.clone(); });
       Object.assign(root.userData, { hinge, lamp, holder });
-      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, angle: 0, target: 0, w });
+      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, angle: 0, target: 0, w });
     });
     sync(true);
   }
@@ -108,7 +109,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   function sync(snap) {
     items.filter((it) => !it.dummy).forEach((it) => {
       const open = it.li.classList.contains('open');
-      it.locked = it.li.classList.contains('locked'); it.face.color.set(it.locked ? 0x9a8f8f : 0xffffff); if (it.locked) it.hover = false;
+      it.locked = it.li.classList.contains('locked'); it.ready = it.li.classList.contains('next'); it.door.traverse((m) => { if (m.isMesh) { m.material.transparent = true; m.material.opacity = it.ready ? .55 : 1; m.material.depthWrite = !it.ready; } }); if (it.locked) it.hover = false;
       it.open = open; it.target = open ? -1.85 : (it.hover ? -.2 : 0);
       if (snap || reduce) it.angle = it.target;
     });
