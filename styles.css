@@ -41,11 +41,6 @@ h1{font-family:var(--serif);font-weight:500;line-height:.95}
 }
 @keyframes foil{to{background-position:-220% 0}}
 .sub{font-family:var(--serif);font-style:italic;font-size:clamp(19px,2.6vw,26px);color:var(--beige);max-width:34ch;margin:22px auto 0;line-height:1.35}
-.stave{display:block;width:min(560px,86%);height:auto;margin:30px auto 0;color:var(--gold);overflow:visible}
-.stave-notes g{transform-origin:center;animation:bob 3.6s ease-in-out infinite}
-.stave-notes g:nth-child(2){animation-delay:.3s}.stave-notes g:nth-child(3){animation-delay:.6s}
-.stave-notes g:nth-child(4){animation-delay:.9s}.stave-notes g:nth-child(5){animation-delay:1.2s}.stave-notes g:nth-child(6){animation-delay:1.5s}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 
 /* ---------- cabinet ---------- */
 main{padding:28px 16px 12px}
@@ -325,3 +320,4 @@ footer{text-align:center;padding:56px 20px 64px}
 #hero3d{position:absolute;top:0;left:0;width:100%;height:420px;pointer-events:none;z-index:1}
 /* door 24: the 3D star replaces the flat medal */
 .gift.has3d.final .medal{display:none}
+.sub{margin-bottom:64px!important}
