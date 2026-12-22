@@ -100,7 +100,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
       }
 
       Object.assign(root.userData, { hinge, lamp, holder });
-      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, angle: 0, target: 0, w });
+      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, angle: 0, target: 0, w });
     });
     sync(true);
   }
@@ -108,6 +108,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   function sync(snap) {
     items.filter((it) => !it.dummy).forEach((it) => {
       const open = it.li.classList.contains('open');
+      it.locked = it.li.classList.contains('locked'); it.face.color.set(it.locked ? 0x9a8f8f : 0xffffff); if (it.locked) it.hover = false;
       it.open = open; it.target = open ? -1.85 : (it.hover ? -.2 : 0);
       if (snap || reduce) it.angle = it.target;
     });
@@ -130,9 +131,9 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
-  grid.addEventListener('pointerover', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { it.hover = !!li && it.li === li && !it.open; }); kick(); });
+  grid.addEventListener('pointerover', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { it.hover = !!li && it.li === li && !it.open && !it.locked; }); kick(); });
   grid.addEventListener('pointerleave', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; }); kick(); });
-  grid.addEventListener('focusin', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { it.hover = !!li && it.li === li && !it.open; }); kick(); });
+  grid.addEventListener('focusin', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { it.hover = !!li && it.li === li && !it.open && !it.locked; }); kick(); });
   grid.addEventListener('focusout', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; }); kick(); });
   window.addEventListener('doors:sync', () => sync(false));
   let rt; const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 140); };
