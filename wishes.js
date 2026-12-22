@@ -22,7 +22,7 @@ window.WISHES = [
     note: "Light grey on slightly lighter grey is a vibe, not a design decision.",
     icon: '<circle cx="24" cy="24" r="16"/><path d="M24 8v32"/><path d="M24 8a16 16 0 0 1 0 32z" fill="currentColor"/>' },
   { n: 8, wish: "Loading states that tell the truth.",
-    note: "A spinner that spins for forty seconds is just a rumour. Show progress, or at least be honest about the wait.",
+    note: "A spinner that spins for forty seconds is just a rumour. Show progress or at least be honest about the wait.",
     icon: '<rect x="5" y="19" width="38" height="10" rx="5"/><path d="M10 24h17" stroke-width="4"/><path d="M14 38h20" stroke-dasharray="1 4"/>' },
   { n: 9, wish: "Unsubscribe in one click.",
     note: "Not seven screens, a survey and a guilt trip. Let me leave with dignity. I might even come back.",
@@ -73,7 +73,7 @@ window.WISHES = [
     note: "No tricks. No dark patterns. No treasure maps. Just things that work, for the people who use them. Merry Christmas, and may all your flows be frictionless.",
     icon: '<path d="m24 4 5.600 12.200 13.400 1.500-10 9 2.800 13.200L24 33l-11.800 6.900L15 26.700l-10-9 13.400-1.500z"/>' },
   { n: 25, wish: "A platform built for everyone.", finally: "Universal Design.",
-    note: "One last door, and a promise: design for the edges and the middle takes care of itself. Captions, curb cuts, voice control and dark mode all began as accommodations and ended up in everybody's pocket. Build it for everyone from the start, not as an afterthought.",
+    note: "One last door and a promise: design for the edges and the middle takes care of itself. Captions, curb cuts, voice control and dark mode all began as accommodations and ended up in everybody's pocket. Build it for everyone from the start, not as an afterthought.",
     icon: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="14.500" r="2.600"/><path d="M13.500 20.500 24 22.500l10.500-2M24 22.500V31m0 0-5 9m5-9 5 9"/>' }
 ];
 // Scattered, like a real calendar. 25 is always last, and always special.
@@ -97,7 +97,7 @@ window.LEARN = {
  "2": {
   "rule": "User control and freedom",
   "source": "Nielsen's heuristic #3",
-  "body": "People make mistakes and change their minds. Clear exits, and a back button that behaves the way people expect, let them recover without losing their place or their work."
+  "body": "People make mistakes and change their minds. Clear exits and a back button that behaves the way people expect let them recover without losing their place or their work."
  },
  "3": {
   "rule": "Recognition over recall, and no redundant entry",
@@ -122,7 +122,7 @@ window.LEARN = {
  "7": {
   "rule": "Contrast (Minimum)",
   "source": "WCAG 1.4.3 · Level AA",
-  "body": "Normal text needs a contrast ratio of at least 4.5:1 against its background, and large text at least 3:1. It helps people with low vision, and everyone using a phone in sunlight."
+  "body": "Normal text needs a contrast ratio of at least 4.5:1 against its background, and large text at least 3:1. It helps people with low vision and everyone using a phone in sunlight."
  },
  "8": {
   "rule": "Visibility of system status, and response-time limits",
@@ -152,7 +152,7 @@ window.LEARN = {
  "13": {
   "rule": "Flexibility and efficiency of use",
   "source": "Nielsen's heuristic #7 · Baymard Institute research",
-  "body": "Fast paths should not be blocked by forced detours. Baymard's checkout research repeatedly lists a required account as one of the top reasons people abandon a purchase. Offer guest checkout, and invite an account afterwards."
+  "body": "Fast paths should not be blocked by forced detours. Baymard's checkout research repeatedly lists a required account as one of the top reasons people abandon a purchase. Offer guest checkout and invite an account afterwards."
  },
  "14": {
   "rule": "Colour modes are redesigned, not inverted",
