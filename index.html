@@ -19,18 +19,22 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3a0a1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23551126'/%3E%3Cpath d='m24 8 4.6 10 10.4 1.2-7.8 7 2.2 10.3L24 31l-9.4 5.5 2.2-10.3-7.8-7L19.400 18z' fill='%23d9b878'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>try{var t=JSON.parse(localStorage.getItem('goodux-theme'));if(!t&&matchMedia('(prefers-contrast: more)').matches)t='hc';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
-<link rel="modulepreload" href="./cabinet3d.js">
-<link rel="modulepreload" href="./icon3d.js">
-<link rel="modulepreload" href="./vendor/three.module.min.js">
-<link rel="modulepreload" href="./vendor/addons/loaders/SVGLoader.js">
-<link rel="modulepreload" href="./vendor/addons/environments/RoomEnvironment.js">
-<link rel="modulepreload" href="./vendor/addons/geometries/RoundedBoxGeometry.js">
 <link rel="stylesheet" href="styles.css">
+<link rel="preload" as="font" type="font/woff2" href="fonts/bodoni-moda-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/bodoni-moda-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/roboto-normal.woff2" crossorigin>
+<link rel="preload" as="image" href="img/panel-wine.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/panel-ivory.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/panel-gold.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/band-gold-v.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/band-gold-h.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/band-wine-v.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/band-wine-h.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/disc-wine.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/disc-ivory.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/cavity.webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/garland.webp" imagesrcset="img/garland.webp 1x, img/garland@2x.webp 2x">
 </head>
 <body>
 <canvas id="dust" aria-hidden="true"></canvas>
@@ -67,18 +71,19 @@
     <div class="bar" role="progressbar" aria-label="Doors unwrapped" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
   </section>
   <div class="layout">
+  <div class="left">
   <section class="cabinet" id="calendar" tabindex="-1" aria-labelledby="cal-title">
-      <img class="top-bow" src="bow.webp" width="780" height="510" alt="" aria-hidden="true">
+      <img class="top-bow" src="img/bow.webp" width="780" height="510" alt="" aria-hidden="true">
     <h2 id="cal-title" class="sr-only">The advent calendar: 25 doors to open in order</h2>
     <div class="grid" id="grid"></div>
   </section>
+  <p class="tidy"><button type="button" class="ghost" id="reset" hidden>Close all the little doors</button></p>
+  </div>
 
   <aside class="reveal" id="reveal" aria-label="Your wish">
     <article class="gift idle" id="giftCard">
       <p class="track" id="giftTrack"></p>
       <div class="stage" id="giftStage" aria-hidden="true">
-        <div class="medal" id="giftIcon"></div>
-        <canvas id="giftCanvas" aria-hidden="true"></canvas>
       </div>
       <div class="gift-text" id="giftText" aria-live="polite">
         <p class="lead" id="giftLead">All I want for Christmas is…</p>
@@ -104,7 +109,6 @@
   </aside>
   </div>
 
-  <p class="tidy"><button type="button" class="ghost" id="reset" hidden>Close all the little doors</button></p>
 </main>
 
 <div class="end" aria-hidden="true"></div>
@@ -126,6 +130,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="wishes.js"></script>
+<script src="scene.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html><meta charset="utf-8"><title>Decoration baker</title>
 <!-- Renders the 3D garland and ribbon once, as pictures (garland.webp, bow.webp), so the live page does not have to.
      Not linked from the site. Open it through a local server; window.bake() returns the pictures as data URLs. -->
-<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js","three/addons/":"../vendor/addons/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -61,7 +61,7 @@ function garland() {
   const kinds = ['ball', 'star', 'ball', 'angel', 'ball', 'ball', 'star', 'ball', 'angel', 'ball', 'ball', 'star', 'ball', 'angel', 'ball', 'star'], cols = [GOLD, ROSE, IVORY, WINE];
   kinds.forEach((kd, i) => { const x = (i + .5) * W / kinds.length; if (big.some(([dx]) => Math.abs(W / 2 + dx - x) < 38)) return; const len = 14 + (i * 7) % 16; kd === 'ball' ? hang(x, bauble(13 + (i * 5) % 6, cols[i % 4]), len) : kd === 'star' ? hang(x, star(17 + i % 3), len) : hang(x, angel(1.5), len + 8); });
   r.render(scene, cam);
-  return { 'garland@2x.webp': out(r.domElement, W * 2, H * 2, .8), 'garland.webp': out(r.domElement, W, H, .84) };
+  return { 'garland@2x.webp': out(r.domElement, W * 2, H * 2, .64), 'garland.webp': out(r.domElement, W, H, .76) };
 }
 
 // ---------- a hand-tied satin bow: every piece is a strip of cloth gathered at the knot and pleated
