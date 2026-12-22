@@ -34,8 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .sound{position:absolute;top:18px;right:18px;display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border:1px solid rgba(217,184,120,.4);border-radius:99px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);transition:.3s}
 .sound:hover{background:rgba(217,184,120,.12);border-color:var(--gold)}
 .sound-ico{font-family:var(--serif);font-size:18px;line-height:1}
-.eyebrow{display:flex;gap:14px;align-items:center;justify-content:center;font-size:16px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
-.eyebrow i{font-style:normal;font-size:16px;opacity:.8}
+.eyebrow{display:flex;gap:2.4em;align-items:center;justify-content:center;font-size:16px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
 h1{font-family:var(--serif);font-weight:500;line-height:.95}
 .h-top{display:block;font-style:italic;font-weight:400;font-size:clamp(22px,4.4vw,40px);letter-spacing:.02em;color:var(--ivory-2)}
 .h-big{
@@ -134,7 +133,7 @@ main{padding:28px 16px 12px}
   .slot.grand{grid-column:1/-1;aspect-ratio:3/1}
   .sound{top:10px;right:10px;padding:6px 11px}
   .sound-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .eyebrow{letter-spacing:.2em;font-size:16px;gap:9px}
+  .eyebrow{letter-spacing:.2em}
   .nav-t{display:none}
 }
 @media (prefers-reduced-motion:reduce){
@@ -352,7 +351,6 @@ html[data-theme="hc"] .try-k{color:var(--hc-y)!important}html[data-theme="hc"] .
 @media (min-width:1181px){.stage{height:236px}}
 @media (max-width:560px){
   .eyebrow{flex-direction:column;gap:2px;letter-spacing:.2em;margin-bottom:20px}
-  .eyebrow i{display:none}
   .progress{margin-bottom:26px;padding:0 12px}
   .learn{padding:18px 16px}
 }
@@ -456,18 +454,18 @@ html[data-theme="hc"] .seal b{color:#000}
 .g{position:absolute;left:50%;bottom:-20px;width:240px;height:250px;margin-left:-120px;pointer-events:none}
 @media (max-width:560px){.g{transform:scale(.9);transform-origin:50% 100%}}
 .g>*{position:absolute}
-.g-box,.g-lid{inset:0;width:100%;height:100%}
+.g-box,.g-front,.g-lid{inset:0;width:100%;height:100%}
 .g-lid{transform-origin:50% 45%}
 .g-icon{left:50%;top:-26px;width:124px;height:124px;margin-left:-62px;background-repeat:no-repeat}
 .g-halo{left:50%;top:-54px;width:180px;height:180px;margin-left:-90px;background:radial-gradient(circle,rgba(255,232,170,.6),rgba(255,225,150,.2) 45%,transparent 70%)}
 .g-beam{left:50%;top:10px;width:170px;height:170px;margin-left:-85px;background:radial-gradient(50% 60% at 50% 75%,rgba(255,240,195,.95),rgba(255,225,150,.3) 50%,transparent 75%);opacity:.25}
-.g-mouth{left:50%;top:102px;width:130px;height:52px;margin-left:-65px;background:radial-gradient(closest-side,rgba(255,252,235,1),rgba(255,236,170,.65) 45%,transparent);opacity:.85}
+.g-mouth{left:50%;top:104px;width:104px;height:46px;margin-left:-52px;background:radial-gradient(closest-side,rgba(255,240,190,.75),rgba(255,220,140,.35) 50%,transparent);opacity:.85}
 .g-fx,.g-back{left:50%;top:128px;width:0;height:0}
 .g-fx>*,.g-back>*{position:absolute}
 .g-orn{width:44px;height:44px;margin:-22px;background:url(img/burst.webp) 0 0/800% 100%}
 .g-spark{width:16px;height:16px;margin:-8px;background:radial-gradient(circle,#fffbe8,rgba(255,225,150,.6) 35%,transparent 70%)}
 .g-conf{width:7px;height:12px;border-radius:1px}
-.stage:not(.open) .g>:not(.g-box):not(.g-lid),.stage.open .g-lid{visibility:hidden}
+.stage:not(.open) .g>:not(.g-box):not(.g-front):not(.g-lid),.stage.open .g-lid{visibility:hidden}
 .stage.open .g-lid{visibility:visible;opacity:0}
 
 /* "Close all the little doors" sits under the calendar; on desktop its bottom lines up with the card */
