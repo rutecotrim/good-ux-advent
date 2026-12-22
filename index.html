@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All I want for Christmas is… Good UX. — 24 little wishes</title>
+<meta name="description" content="24 little wishes from the UX community. Some basic. Some apparently impossible. An interactive advent calendar.">
+<meta name="theme-color" content="#3a0a1a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23551126'/%3E%3Cpath d='m24 8 4.6 10 10.4 1.2-7.8 7 2.2 10.3L24 31l-9.4 5.5 2.2-10.3-7.8-7L19.400 18z' fill='%23d9b878'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="dust" aria-hidden="true"></canvas>
+
+<header class="hero">
+  <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Toggle sound">
+    <span class="sound-ico" aria-hidden="true">♪</span><span class="sound-txt">Sound on</span>
+  </button>
+  <p class="eyebrow"><span>The UX Wishlist</span><i aria-hidden="true">✦</i><span>Advent Calendar</span></p>
+  <h1>
+    <span class="h-top">All I want for Christmas is…</span>
+    <span class="h-big">Good UX.</span>
+  </h1>
+  <p class="sub">24 little wishes from the UX community. Some basic. Some apparently impossible.</p>
+
+  <svg class="stave" viewBox="0 0 600 60" role="presentation" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
+    <g stroke="currentColor" stroke-width=".7" opacity=".55">
+      <path d="M0 14h600M0 24h600M0 34h600M0 44h600M0 54h600"/>
+    </g>
+    <g fill="currentColor" class="stave-notes">
+      <g><ellipse cx="120" cy="44" rx="6" ry="4.4" transform="rotate(-18 120 44)"/><path d="M125.500 42V12" stroke="currentColor" stroke-width="1.200"/></g>
+      <g><ellipse cx="190" cy="34" rx="6" ry="4.4" transform="rotate(-18 190 34)"/><path d="M195.500 32V4" stroke="currentColor" stroke-width="1.200"/></g>
+      <g><ellipse cx="260" cy="24" rx="6" ry="4.4" transform="rotate(-18 260 24)"/><path d="M265.500 22V-6" stroke="currentColor" stroke-width="1.200"/></g>
+      <g><ellipse cx="340" cy="14" rx="6" ry="4.4" transform="rotate(-18 340 14)"/><path d="M334.500 16v28" stroke="currentColor" stroke-width="1.200"/></g>
+      <g><ellipse cx="410" cy="34" rx="6" ry="4.4" transform="rotate(-18 410 34)"/><path d="M415.500 32V4" stroke="currentColor" stroke-width="1.200"/></g>
+      <g><ellipse cx="480" cy="44" rx="6" ry="4.4" transform="rotate(-18 480 44)"/><path d="M485.500 42V12" stroke="currentColor" stroke-width="1.200"/></g>
+    </g>
+  </svg>
+</header>
+
+<main>
+  <section class="cabinet" aria-labelledby="cal-title">
+    <h2 id="cal-title" class="sr-only">The advent calendar: 24 doors, 24 wishes</h2>
+    <ol class="grid" id="grid"></ol>
+  </section>
+
+  <section class="progress" aria-live="polite">
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+    <p id="progressTxt">0 of 24 wishes unwrapped</p>
+    <button type="button" class="ghost" id="reset">Rewrap all the doors</button>
+  </section>
+</main>
+
+<footer>
+  <p class="foot-line"><span aria-hidden="true">♪</span> Best enjoyed on repeat <span aria-hidden="true">♪</span></p>
+  <p class="foot-small">Made with ribbon, patience and a lot of unnecessary pop-ups we chose not to include.</p>
+</footer>
+
+<dialog id="gift" class="gift-dialog" aria-labelledby="giftWish">
+  <article class="gift" id="giftCard">
+    <button class="close" type="button" id="close" aria-label="Close wish">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+    <p class="track" id="giftTrack"></p>
+    <div class="medal" id="giftIcon" aria-hidden="true"></div>
+    <p class="lead">All I want for Christmas is…</p>
+    <h3 class="wish" id="giftWish"></h3>
+    <p class="note" id="giftNote"></p>
+    <footer class="gift-nav">
+      <button type="button" class="nav" id="prev" aria-label="Previous wish"><span aria-hidden="true">←</span> <span class="nav-t">Prev</span></button>
+      <button type="button" class="share" id="share">Share this wish</button>
+      <button type="button" class="nav" id="next" aria-label="Next wish"><span class="nav-t">Next</span> <span aria-hidden="true">→</span></button>
+    </footer>
+  </article>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="wishes.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
