@@ -57,6 +57,53 @@ function buildStar(material) {
   const w = new THREE.Group(); w.add(new THREE.Mesh(geo, material)); w.userData.norm = 1; return w;
 }
 
+
+// ---- realistic little objects that burst out of the box (all real 3D, physically shaded)
+const PALETTE = [0xd9b878, 0x7a1f3d, 0xf3e8d2, 0xb04a68, 0xa98443];
+function stripedTexture() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 8; const g = c.getContext('2d');
+  g.fillStyle = '#f6efe2'; g.fillRect(0, 0, 64, 8); g.fillStyle = '#b3122f'; g.fillRect(0, 0, 32, 8);
+  const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(16, 1); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function makeBauble(i) {
+  const g = new THREE.Group(), col = PALETTE[i % PALETTE.length];
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(.24, 40, 28), new THREE.MeshPhysicalMaterial({ color: col, metalness: col === 0xd9b878 || col === 0xa98443 ? 1 : .15, roughness: .16, clearcoat: 1, clearcoatRoughness: .05 })));
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(.07, .085, .09, 16), new THREE.MeshStandardMaterial({ color: 0xd9b878, metalness: 1, roughness: .25 })); cap.position.y = .27; g.add(cap);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.035, .008, 8, 16), cap.material); ring.position.y = .34; g.add(ring);
+  return g;
+}
+function makeStarObj() {
+  const sh = new THREE.Shape(), R = .3, r = .13;
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R; i ? sh.lineTo(Math.cos(a) * rad, Math.sin(a) * rad) : sh.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); }
+  sh.closePath();
+  const geo = new THREE.ExtrudeGeometry(sh, { depth: .07, bevelEnabled: true, bevelThickness: .03, bevelSize: .025, bevelSegments: 3 }); geo.center();
+  const g = new THREE.Group(); g.add(new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xe0b455, metalness: 1, roughness: .2, clearcoat: .8 }))); return g;
+}
+function makeCurl(i) {                                   // a curling satin ribbon: a real strip with two sides
+  const pts = []; for (let k = 0; k <= 44; k++) { const a = k * .42, r = .11 + k * .004; pts.push(new THREE.Vector3(Math.sin(a) * r, k * .027, Math.cos(a) * r)); }
+  const curve = new THREE.CatmullRomCurve3(pts), N = 120, pos = [], idx = [], W = .075;
+  for (let k = 0; k <= N; k++) {
+    const t = k / N, p = curve.getPoint(t), tan = curve.getTangent(t), side = new THREE.Vector3(Math.cos(t * 9), 0, Math.sin(t * 9)).cross(tan).normalize().multiplyScalar(W);
+    pos.push(p.x - side.x, p.y - side.y, p.z - side.z, p.x + side.x, p.y + side.y, p.z + side.z);
+    if (k < N) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const g = new THREE.Group(); g.add(new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: i % 2 ? 0xa3294f : 0xd9b878, metalness: i % 2 ? .1 : .9, roughness: .3, side: THREE.DoubleSide, sheen: 1, sheenColor: new THREE.Color(0xffe0b0) })));
+  g.scale.setScalar(1.25); return g;
+}
+function makeCane() {
+  const path = new THREE.CurvePath();
+  path.add(new THREE.LineCurve3(new THREE.Vector3(0, -.5, 0), new THREE.Vector3(0, .35, 0)));
+  path.add(new THREE.CubicBezierCurve3(new THREE.Vector3(0, .35, 0), new THREE.Vector3(0, .62, 0), new THREE.Vector3(.36, .62, 0), new THREE.Vector3(.36, .38, 0)));
+  const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TubeGeometry(path, 90, .075, 14, false), new THREE.MeshPhysicalMaterial({ map: stripedTexture(), roughness: .25, clearcoat: 1, clearcoatRoughness: .08 })));
+  g.scale.setScalar(.85); return g;
+}
+const EXTRAS = [
+  { f: () => makeBauble(0), vy: 6.6, vx: -1.5 }, { f: () => makeCurl(0), vy: 7.2, vx: -0.9 }, { f: () => makeStarObj(), vy: 6.2, vx: 1.0 },
+  { f: () => makeBauble(1), vy: 7.0, vx: 1.6 }, { f: () => makeCane(), vy: 6.4, vx: -1.2 }, { f: () => makeCurl(1), vy: 6.0, vx: 0.85 },
+  { f: () => makeBauble(2), vy: 7.4, vx: -0.75 }, { f: () => makeStarObj(), vy: 6.8, vx: 1.3 }, { f: () => makeBauble(3), vy: 5.8, vx: -1.7 },
+];
+
 export function createGiftStage(canvas, { reduce = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -68,30 +115,45 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
   const key = new THREE.DirectionalLight(0xfff0d0, 2.2); key.position.set(3, 6, 4); scene.add(key);
 
   const glowTex = glowTexture();
+  const shadowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), r = g.createRadialGradient(64, 64, 6, 64, 64, 62); r.addColorStop(0, 'rgba(20,0,8,.55)'); r.addColorStop(1, 'rgba(20,0,8,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
   const goldMat = new THREE.MeshPhysicalMaterial({ color: 0xc99a3e, metalness: 1, roughness: .3, clearcoat: .6, side: THREE.DoubleSide });
-  let root, lid, glow, beam, pts, icon, iconGlow, confetti, cdata, final = false;
+  let root, lid, glow, beam, pts, icon, iconGlow, confetti, cdata, final = false, burst = [];
   let mode = 'idle', t0 = 0, last = 0, raf = 0, visible = true;
   const dummy = new THREE.Object3D();
 
+  // The canvas is larger than the stage square (EXT_* px on each side) so objects can fly out of the card;
+  // the camera is set so the box and the main icon stay exactly where they were inside the square.
+  const EXT_TOP = 90, EXT_BOT = 20, HALF = Math.tan(16 * Math.PI / 180);
   function size() {
-    const w = canvas.clientWidth || 340, h = canvas.clientHeight || 300;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    const w = canvas.clientWidth || 560, h = canvas.clientHeight || 410, stageH = canvas.parentElement.clientHeight || 300;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.fov = 2 * Math.atan(HALF * h / stageH) * 180 / Math.PI;
+    const shift = ((EXT_TOP - EXT_BOT) / 2) * (2 * 7.52 * HALF / stageH);
+    camera.position.set(0, 3.1 + shift, 7.4); camera.lookAt(0, 1.75 + shift, 0);
+    camera.updateProjectionMatrix();
   }
   new ResizeObserver(() => { size(); if (!raf) draw(performance.now()); }).observe(canvas);
 
-  function disposeObj(o) { o && scene.remove(o); o && o.traverse((m) => m.geometry && m.geometry.dispose()); }
+  function disposeObj(o) { o && scene.remove(o); o && o.traverse((m) => m.geometry && m.geometry.dispose()); o && o.userData && o.userData.shadow && scene.remove(o.userData.shadow); }
 
-  function build(tone) {
+  function build(tone, withBurst = false) {
     disposeObj(root); disposeObj(pts); disposeObj(icon); disposeObj(confetti);
+    burst.forEach((b) => disposeObj(b.o)); burst = [];
     if (iconGlow) scene.remove(iconGlow);
     icon = iconGlow = confetti = null;
     const T = TONES[tone] || TONES.burgundy;
     const mBody = new THREE.MeshPhysicalMaterial({ color: T.body, roughness: .42, clearcoat: .7, clearcoatRoughness: .3, metalness: tone === 'gold' ? .9 : 0 });
     const mRib = new THREE.MeshPhysicalMaterial({ color: T.ribbon, metalness: tone === 'ivory' ? .1 : 1, roughness: tone === 'ivory' ? .4 : .26, clearcoat: .4 });
     root = new THREE.Group(); scene.add(root);
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }));
+    shadow.rotation.x = -Math.PI / 2; shadow.position.y = .004; scene.add(shadow); root.userData.shadow = shadow;
     const box = (w, h, d, m, y) => { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, .04), m); o.position.y = y; return o; };
     const body = new THREE.Group(); root.add(body);
     body.add(box(1.5, 1, 1.5, mBody, .5), box(.28, 1.02, 1.54, mRib, .5), box(1.54, 1.02, .28, mRib, .5));
+    if (withBurst) EXTRAS.forEach((e, i) => {
+      const o = e.f(); o.visible = false; scene.add(o);
+      burst.push({ o, vy: e.vy * (.92 + Math.random() * .16), vx: e.vx + (Math.random() - .5) * .4, vz: (Math.random() - .5) * 1.2, at: .95 + i * .075, sp: new THREE.Vector3((Math.random() - .5) * 3, (Math.random() - .5) * 3, (Math.random() - .5) * 3) });
+    });
     glow = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.4), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     glow.rotation.x = -Math.PI / 2; glow.position.y = 1.02; root.add(glow);
     beam = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -164,6 +226,19 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
       const g = ease((t - .6) / .5);
       glow.material.opacity = g * (.8 + Math.sin(t * 4) * .1); beam.material.opacity = g * .12;
       emit(dt, t > .6 && t < 3.2);
+      for (const b of burst) {                          // launched from inside the box, bottom-up
+        const u = t - b.at;
+        if (u < 0) { b.o.visible = false; continue; }
+        if (!b.init) { b.init = true; b.p = new THREE.Vector3((Math.random() - .5) * .6, 1.0, (Math.random() - .5) * .6); b.v = new THREE.Vector3(b.vx, b.vy, b.vz); }
+        const step = Math.min(dt, .05);
+        b.v.y += (b.v.y > 0 ? -9.2 : (b.v.y < -.55 ? .25 : -.35)) * step * (b.v.y > 0 ? 1 : 1);   // up fast, then drift down slowly
+        b.v.x *= 1 - step * .35; b.v.z *= 1 - step * .35;
+        b.p.addScaledVector(b.v, step);
+        b.o.visible = true; b.o.position.copy(b.p);
+        b.o.rotation.x += b.sp.x * step; b.o.rotation.y += b.sp.y * step; b.o.rotation.z += b.sp.z * step * .5;
+        const fadeIn = Math.min(u / .15, 1), fadeOut = 1 - ease((u - 5.2) / .9);
+        b.o.scale.setScalar(Math.max(.001, fadeIn * fadeOut));
+      }
       if (icon) {
         const k2 = ease((t - 1) / 1.3);
         icon.visible = t > 1;
@@ -195,9 +270,9 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
 
   size();
   return {
-    idle(tone = 'burgundy') { mode = 'idle'; build(tone); draw(performance.now()); start(); },
+    idle(tone = 'burgundy') { mode = 'idle'; build(tone, false); draw(performance.now()); start(); },
     play(tone, inner, isFinal) {
-      build(tone); setIcon(inner, isFinal); mode = 'open'; t0 = performance.now(); last = 0;
+      build(tone, true); setIcon(inner, isFinal); mode = 'open'; t0 = performance.now(); last = 0;
       if (reduce) { t0 = performance.now() - 3200; draw(performance.now()); return; }
       start();
     },
