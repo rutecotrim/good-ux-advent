@@ -11,7 +11,9 @@
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
   };
-  let opened = new Set(store.get(KEY, []));
+  // doors unlock strictly in order: keep only the unbroken run 1..k from earlier visits
+  let opened = new Set(); { const saved = new Set(store.get(KEY, [])); for (let n = 1; saved.has(n); n++) opened.add(n); }
+  const nextDoor = () => { let n = 1; while (opened.has(n)) n++; return n; };
   let soundOn = store.get(SKEY, true);
   let current = null;
 
@@ -76,7 +78,10 @@
       const on = opened.has(+li.dataset.n);
       li.classList.toggle('open', on);
       li.classList.remove('wrapping');
-      const door = li.querySelector('.door'), cav = li.querySelector('.cavity');
+      const door = li.querySelector('.door'), cav = li.querySelector('.cavity'), nd = nextDoor(), n = +li.dataset.n;
+      li.classList.toggle('locked', !on && n !== nd); li.classList.toggle('next', !on && n === nd);
+      door.setAttribute('aria-label', on ? `Door ${n}` : (n === nd ? `Door ${n}: unwrap wish` : `Door ${n}: locked until door ${n - 1} is open`));
+      door.setAttribute('aria-disabled', !on && n !== nd);
       door.tabIndex = on ? -1 : 0; door.setAttribute('aria-hidden', on);
       cav.tabIndex = on ? 0 : -1;
     });
@@ -109,6 +114,7 @@
     const li = slot(n);
     clearTimeout(showT);
     if (opened.has(n)) { chimeFor(n); show(n); return; }
+    if (n !== nextDoor()) { toast(n < 26 && nextDoor() <= 25 ? `Not yet. Open door ${nextDoor()} first.` : ''); return; }
     chimeFor(n);
     li.classList.add('wrapping');
     const r = li.getBoundingClientRect();
@@ -125,11 +131,15 @@
     text.track.innerHTML = '♪ Your wishlist <span>· 25 tracks</span>';
     text.wish.textContent = 'Pick a door.';
     $('#giftLearn').hidden = true;
-    text.note.textContent = 'Open them in order or at random, as many as you like. Every door hides a wish from the UX community, and the design principle behind it.';
+    text.note.textContent = 'Open them one at a time, in order, as many as you like. Every door hides a wish from the UX community, and the design principle behind it.';
     $('#giftIcon').innerHTML = '';
     $('#share').hidden = true;
   }
 
+  // the panel only sticks while it fits the viewport; otherwise it scrolls with the page so every button stays reachable
+  const revealEl = $('#reveal'), cardEl = $('#giftCard');
+  const fit = () => revealEl.classList.toggle('tall', cardEl.offsetHeight > innerHeight - 40);
+  addEventListener('resize', fit);
   function show(n) {
     const w = W[n - 1]; current = n;
     card.classList.remove('idle');
@@ -142,18 +152,19 @@
     $('#learnTitle').textContent = L.rule || ''; $('#learnSource').textContent = L.source || ''; $('#learnBody').textContent = L.body || '';
     $('#giftLearn').hidden = !L.rule;
     $('#share').hidden = false;
-    $('#prev').disabled = n === 1; $('#next').disabled = n === 25;
+    $("#prev").disabled = n === 1; $('#next').disabled = n === 25;
     text.box.classList.remove('in'); void text.box.offsetWidth; text.box.classList.add('in');
     if (stage3d) stage3d.play(n === 25 ? 'gold' : (slot(n).matches(':nth-child(odd)') ? 'burgundy' : 'ivory'), w.icon, n === 25);
     // when the panel sits above the doors (small screens) bring it into view
     const r = card.getBoundingClientRect();
-    if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    fit();
+    if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: revealEl.classList.contains('tall') ? 'start' : 'center' });
     if (n === 25) setTimeout(() => { const b = card.getBoundingClientRect();
       sparkle(b.left + b.width / 2, b.top + 150, 40, 300, true); }, 600);
   }
   setIdle();
 
-  // doors open in any order; prev/next just browse (and unwrap whatever door they land on)
+  // doors unlock in order; prev/next browse opened wishes and open the next door when it is its turn
   const go = (d) => { const n = current + d; if (n >= 1 && n <= 25) unwrap(n); };
   grid.addEventListener('click', (e) => {
     const li = e.target.closest('.slot'); if (!li) return;
@@ -162,8 +173,7 @@
   $('#prev').onclick = () => go(-1);
   $('#next').onclick = () => go(1);
   $('#surprise').onclick = () => {
-    const closed = []; for (let n = 1; n <= 25; n++) if (!opened.has(n)) closed.push(n);
-    const pool = closed.length ? closed : W.map((w) => w.n);
+    const pool = [...opened]; if (!pool.length) { unwrap(1); return; }       // re-read a random door you have already opened
     unwrap(pool[Math.floor(Math.random() * pool.length)]);
   };
   $('#back').onclick = () => $('.cabinet').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
