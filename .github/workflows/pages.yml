@@ -1,0 +1,46 @@
+# Two environments on GitHub Pages:
+#   main    -> https://<user>.github.io/good-ux-advent/          (production)
+#   staging -> https://<user>.github.io/good-ux-advent/staging/  (test)
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main, staging]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: prod }
+      - uses: actions/checkout@v4
+        with: { ref: staging, path: stage }
+        continue-on-error: true
+      - name: Assemble site
+        run: |
+          mkdir -p site
+          rsync -a --exclude='.git' --exclude='.github' prod/ site/
+          if [ -f stage/index.html ]; then
+            mkdir -p site/staging
+            rsync -a --exclude='.git' --exclude='.github' stage/ site/staging/
+            # keep the test copy out of search engines
+            sed -i 's|<head>|<head>\n<meta name="robots" content="noindex">|' site/staging/index.html
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deployment
+        uses: actions/deploy-pages@v4
