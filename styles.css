@@ -432,3 +432,4 @@ html[data-theme="hc"] .gift .stage{filter:none}
 /* source line under the lesson title: Roboto instead of thin italic Cormorant, so it reads at 16px */
 .learn-s{font-family:var(--sans,'Roboto',system-ui,sans-serif);font-style:normal;font-weight:500;font-size:17px;letter-spacing:.01em;color:#5e1429}
 .gift.final .learn-s{color:var(--gold)}
+.track span{white-space:nowrap}
