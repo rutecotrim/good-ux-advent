@@ -83,5 +83,34 @@ window.SCENE = (() => {
     paint('burgundy');
     return { play, idle() { stop(); stage.classList.remove('open'); paint('burgundy'); } };
   }
-  return { gift, spinner, slam, sheet, reduce };
+  // ---- the tiny lights on the rope: every bulb fades on and off at its own random pace. The rope repeats every 440 px,
+  // so these are the bulbs of one stretch: x, y, angle, length (written out by tools/decor.html)
+  const BULBS = [[15.1,4.4,19,0.93],[56,34.7,-121,0.45],[84.4,29.3,8,0.94],[130.5,53.5,-135,0.45],[157.6,44.8,3,0.92],[206.8,61.1,-158,0.45],[232.3,49,-2,0.9],[283.4,56.6,151,0.45],[306.8,41.5,-6,0.88],[336,56.7,161,0.86],[358.3,40.4,81,0.45],[379.5,22.9,-10,0.86],[410.6,33.8,149,0.88],[429.5,14.9,77,0.45]];
+  function lights(rope) {
+    const all = [], strip = rope.appendChild(document.createElement('div')); let made = 0, timer = 0, seen = true;
+    const lay = () => {
+      const need = Math.ceil(innerWidth / 880) + 1; if (need <= made) return;
+      for (let k = -need; k < need; k++) { if (k >= -made && k < made) continue;
+        for (const [x, y, a, l] of BULBS) {
+          const b = document.createElement('i'); b.style.cssText = `left:calc(50% + ${k * 440 + x}px);top:${y}px;rotate:${a}deg;scale:1 ${Math.max(.75, l)}`; strip.appendChild(b);
+          all.push({ b, on: true, from: performance.now() + rnd(-1500, 6000), len: 2000, v: 1 });
+        } }
+      made = need;
+    };
+    // a slow fade needs few steps to look smooth, so the lights are redrawn 10 times a second and only the ones changing
+    const tick = () => {
+      const now = performance.now();
+      for (const o of all) {
+        const t = (now - o.from) / o.len; if (t < 0) continue;
+        const e = t >= 1 ? 1 : t * t * (3 - 2 * t), v = Math.round((o.on ? 1 - e : e) * 24) / 24;
+        if (v !== o.v) o.b.style.opacity = o.v = v;
+        if (t >= 1) { o.on = !o.on; o.from = now + (o.on ? rnd(1500, 7000) : rnd(400, 2200)); o.len = rnd(1600, 2800); }
+      }
+    };
+    // nothing twinkles while the rope is out of sight, the tab is hidden or the visitor prefers less motion
+    const run = () => { clearInterval(timer); timer = 0; if (seen && !document.hidden && !reduce) timer = setInterval(tick, 100); };
+    lay(); run(); addEventListener('resize', lay); document.addEventListener('visibilitychange', run);
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }).observe(rope);
+  }
+  return { lights, gift, spinner, slam, sheet, reduce };
 })();
