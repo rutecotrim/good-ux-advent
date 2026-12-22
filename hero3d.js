@@ -8,8 +8,8 @@ import { bow } from './parts3d.js';
 
 const GOLD = 0xd9b878, WINE = 0x6b1a31, IVORY = 0xf3e8d2, ROSE = 0xa3294f;
 
-export function startHero(canvas, { reduce = false } = {}) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+export async function startHero(canvas, { reduce = false } = {}) {
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); renderer.debug.checkShaderErrors = false;
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   const scene = new THREE.Scene();
@@ -28,7 +28,8 @@ export function startHero(canvas, { reduce = false } = {}) {
   const baubleMat = (c) => new THREE.MeshPhysicalMaterial({ color: c, metalness: c === GOLD ? 1 : .15, roughness: .14, clearcoat: 1, clearcoatRoughness: .05 });
   const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,245,210,1)'); r.addColorStop(.4, 'rgba(255,225,150,.45)'); r.addColorStop(1, 'rgba(255,210,120,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 
-  let built = null;
+  let built = null, shown = false, size = '';
+  const measure = () => { const r = document.querySelector('.cabinet').getBoundingClientRect(); return [innerWidth, r.left, r.top + scrollY, r.width, r.height].map(Math.round).join(); };
   const dispose = () => { if (!built) return; scene.remove(built); built.traverse((o) => o.geometry && o.geometry.dispose()); built = null; };
 
   // ---- ornaments (units are CSS pixels; each returns a group whose origin is its hanging point)
@@ -124,14 +125,14 @@ export function startHero(canvas, { reduce = false } = {}) {
     cluster(cLeft + 8, cTop + 10, 1); cluster(cLeft + cW - 8, cTop + 10, -1);
     cluster(cLeft + 8, cBottom - 20, 1); cluster(cLeft + cW - 8, cBottom - 20, -1);
 
-    renderer.render(scene, cam);
+    if (shown) renderer.render(scene, cam);
   }
 
   let rt;
-  const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 120); };
+  const rebuild = () => { clearTimeout(rt); rt = setTimeout(() => { const m = measure(); if (m !== size) { size = m; build(); } }, 120); };
   addEventListener('resize', rebuild);
   new ResizeObserver(rebuild).observe(document.querySelector('.cabinet'));
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(build);
-  build();
+  size = measure(); build();
+  await renderer.compileAsync(scene, cam); shown = true; renderer.render(scene, cam); canvas.classList.add('on');
   return () => { dispose(); };
 }
