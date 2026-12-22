@@ -38,7 +38,7 @@ function glowTexture() {
 }
 
 export function startCabinet({ cabinet, grid, icons, reduce = false }) {
-  const canvas = document.createElement('canvas'); canvas.className = 'cab3d'; cabinet.insertBefore(canvas, cabinet.firstChild);
+  const canvas = document.createElement('canvas'); canvas.className = 'cab3d'; canvas.setAttribute('aria-hidden', 'true'); cabinet.insertBefore(canvas, cabinet.firstChild);
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
