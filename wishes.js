@@ -7,11 +7,11 @@ window.WISHES = [
     note: "To the previous page. Not the homepage. Not a newsletter pop-up. Definitely not the void.",
     icon: '<circle cx="24" cy="24" r="16"/><path d="M31 24H18m6-7-7 7 7 7"/>' },
   { n: 3, wish: "Forms that remember my name.",
-    note: "I typed it eleven seconds ago. It's still me. I promise.",
+    note: "I typed it eleven seconds ago. The flow went a different way and we came back here but it's still me. I promise.",
     icon: '<rect x="9" y="7" width="30" height="34" rx="3"/><path d="M15 16h18M15 23h18M15 30h8"/><path d="m27 32 3.500 3.500 7-8"/>' },
-  { n: 4, wish: "Error messages written by a human.",
-    note: "“Something went wrong” is not a diagnosis. Tell me what, tell me why, tell me what to do next. Extra points for no blame.",
-    icon: '<path d="M8 10h32v22H25l-8 7v-7H8z"/><path d="M24 27s-7-4-7-8.500a3.800 3.800 0 0 1 7-2 3.800 3.800 0 0 1 7 2C31 23 24 27 24 27z"/>' },
+  { n: 4, wish: "Error messages written by (and to) a human.",
+    note: "“Something went wrong” is not a diagnosis. Neither is a #19873410 error code. Tell me what, tell me why, tell me what to do next. Extra points for no blame.",
+    icon: '<path d="M24 6 44 40H4Z"/><path d="M24 18v11"/><circle cx="24" cy="34.500" r="1.300"/>' },
   { n: 5, wish: "Search that forgives my typo.",
     note: "I typed “sneekers” into a shoe shop. It said “0 results” and showed me a sad illustration. I wanted sneakers.",
     icon: '<circle cx="21" cy="21" r="12"/><path d="m30 30 11 11M16 21l4 4 7-8"/>' },
@@ -127,7 +127,7 @@ window.LEARN = {
  "8": {
   "rule": "Visibility of system status, and response-time limits",
   "source": "Nielsen's heuristic #1 · Jakob Nielsen's three limits",
-  "body": "About 0.1 s feels instant, about 1 s keeps a person's flow of thought, and about 10 s is the limit of their attention. Past one second show that something is happening; past ten, show real progress."
+  "body": "About 0.1 s feels instant, about 1 s keeps a person's flow of thought and about 10 s is the limit of their attention. Past one second show that something is happening; past ten, show real progress."
  },
  "9": {
   "rule": "The \"roach motel\" dark pattern",
@@ -172,7 +172,7 @@ window.LEARN = {
  "17": {
   "rule": "No keyboard trap",
   "source": "WCAG 2.1.2 · Level A",
-  "body": "If keyboard focus can move into a component, it must be able to move out again. A good modal has a visible close button, closes on Esc, and returns focus to where the person started."
+  "body": "If keyboard focus can move into a component, it must be able to move out again. A good modal has a visible close button, closes on Esc and returns focus to where the person started."
  },
  "18": {
   "rule": "Forgiveness over confirmation",

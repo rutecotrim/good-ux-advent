@@ -424,3 +424,11 @@ html[data-theme="hc"] .gift .stage{filter:none}
 .door:focus-visible,.cavity:focus-visible{outline:3px solid #fff;outline-offset:2px;box-shadow:0 0 0 6px #5e1429;border-radius:6px}
 #calendar:focus{outline:none}
 @media (prefers-reduced-motion:reduce){.skip{transition:none}}
+
+/* no single-word lines: balanced headlines, tidy paragraphs (app.js shrinks a block a little if one still forms) */
+.gift .wish,.learn-t,h2,.progress p{text-wrap:balance}
+.gift .note,.learn-b,.sub{text-wrap:pretty}
+
+/* source line under the lesson title: Roboto instead of thin italic Cormorant, so it reads at 16px */
+.learn-s{font-family:var(--sans,'Roboto',system-ui,sans-serif);font-style:normal;font-weight:500;font-size:17px;letter-spacing:.01em;color:#5e1429}
+.gift.final .learn-s{color:var(--gold)}
