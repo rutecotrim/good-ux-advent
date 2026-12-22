@@ -160,7 +160,7 @@
   function setIdle() {
     current = null;
     card.classList.add('idle'); card.classList.remove('final');
-    text.track.innerHTML = '♪ Your wishlist <span>· 25 tracks</span>';
+    text.track.innerHTML = '✦ Your wishlist <span>· 25 doors</span>';
     text.wish.textContent = 'Pick a door.';
     $('#giftLearn').hidden = true;
     text.note.textContent = 'Open them one at a time, in order, as many as you like. Every door hides a wish from the UX community, and the design principle behind it.';
@@ -195,7 +195,7 @@
     const w = W[n - 1]; current = n;
     card.classList.remove('idle');
     card.classList.toggle('final', n === 25);
-    text.track.innerHTML = `♪ Track <span>${String(n).padStart(2, '0')}</span> / 25`;
+    text.track.innerHTML = `✦ Door <span>${String(n).padStart(2, '0')}</span> / 25`;
     $('#giftIcon').innerHTML = svg(w.icon);
     text.wish.innerHTML = w.finally ? `${w.wish}<em>${w.finally}</em>` : w.wish;
     text.note.textContent = w.note;
