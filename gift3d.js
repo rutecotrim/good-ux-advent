@@ -115,8 +115,8 @@ export function createGiftStage(canvas, { reduce = false } = {}) {
 
   function setIcon(inner, isFinal) {
     final = isFinal;
-    icon = isFinal ? buildStar(goldMat) : buildIcon(inner, goldMat);
-    icon.userData.base = isFinal ? 1 : icon.userData.norm;
+    icon = buildIcon(inner, goldMat);
+    icon.userData.base = icon.userData.norm;
     icon.visible = false; scene.add(icon);
     iconGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     iconGlow.scale.set(2.6, 2.6, 1); scene.add(iconGlow);
