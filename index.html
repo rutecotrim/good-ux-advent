@@ -18,15 +18,15 @@
 <canvas id="hero3d" aria-hidden="true"></canvas>
 
 <!-- gold tinsel garland with baubles (baubles are placed along the path by decor.js) -->
-<svg class="garland" viewBox="0 0 1440 170" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false">
+<svg class="garland" id="garland" aria-hidden="true" focusable="false">
   <defs>
     <radialGradient id="bGold" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff6d6"/><stop offset=".45" stop-color="#d9b878"/><stop offset="1" stop-color="#8d6a2c"/></radialGradient>
     <radialGradient id="bWine" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#b24468"/><stop offset=".5" stop-color="#6b1a31"/><stop offset="1" stop-color="#2c0713"/></radialGradient>
     <radialGradient id="bIvory" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#efe4d0"/><stop offset="1" stop-color="#b9a47c"/></radialGradient>
   </defs>
-  <path id="swag" d="M-20 8 Q240 118 480 12 Q720 118 960 12 Q1200 118 1440 12 Q1680 118 1900 12" fill="none" stroke="#7a5a22" stroke-width="11" stroke-linecap="round"/>
-  <path d="M-20 8 Q240 118 480 12 Q720 118 960 12 Q1200 118 1440 12 Q1680 118 1900 12" fill="none" stroke="#f1dba4" stroke-width="11" stroke-linecap="round" stroke-dasharray="1.2 3.4" opacity=".9"/>
-  <path d="M-20 8 Q240 118 480 12 Q720 118 960 12 Q1200 118 1440 12 Q1680 118 1900 12" fill="none" stroke="#d9b878" stroke-width="3" stroke-linecap="round" opacity=".9"/>
+  <path id="swag" fill="none" stroke="#7a5a22" stroke-width="11" stroke-linecap="round"/>
+  <path id="swag2" fill="none" stroke="#f1dba4" stroke-width="11" stroke-linecap="round" stroke-dasharray="1.2 3.4" opacity=".9"/>
+  <path id="swag3" fill="none" stroke="#d9b878" stroke-width="3" stroke-linecap="round" opacity=".9"/>
   <g id="swagBaubles"></g>
 </svg>
 
