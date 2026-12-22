@@ -396,7 +396,10 @@ html[data-theme="hc"] .share-to:hover{background:#fff;color:#000}
 html[data-theme="hc"] .share-box :focus-visible{outline:4px solid var(--hc-y)}
 
 /* ============ decoration: rendered in 3D once (tools/decor.html) and shown as pictures ============ */
-#garland{position:absolute;top:0;left:0;width:100%;height:300px;pointer-events:none;z-index:1;background:url(img/garland.webp) 50% 0/2640px 300px repeat-x;background-image:image-set(url(img/garland.webp) 1x,url(img/garland@2x.webp) 2x)}
+#garland{position:absolute;top:0;left:0;width:100%;height:300px;pointer-events:none;z-index:1;background:url(img/garland-unlit.webp) 50% 0/2640px 300px repeat-x;background-image:image-set(url(img/garland-unlit.webp) 1x,url(img/garland-unlit@2x.webp) 2x)}
+/* the lights have a thin layer of their own, so the rope is not redrawn when they fade */
+#garland div{position:absolute;top:0;left:0;width:100%;height:90px;overflow:hidden;will-change:transform}
+#garland i{position:absolute;width:40px;height:40px;margin:-20px;background:url(img/bulb.webp) 0 0/100% 100%}
 .top-bow{position:absolute;left:50%;top:0;width:clamp(150px,27%,250px);height:auto;translate:-50% -47%;z-index:3;pointer-events:none}
 
 /* ============ toggles: fixed on desktop ============ */
