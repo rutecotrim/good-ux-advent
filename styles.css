@@ -360,3 +360,7 @@ body,.track,.track span,.cav-n,.seal b,.learn-s,.prog,#progressTxt{font-variant-
 .gift-extra .ghost{margin-top:0;width:100%;min-height:46px}
 .nav-t{display:inline!important}
 .reveal.tall{position:relative;top:auto}
+
+/* ---------- audit fixes ---------- */
+html,body{overflow-x:clip}                         /* the oversized gift canvas must never cause sideways scrolling */
+.sound{min-width:44px;min-height:44px;justify-content:center}
