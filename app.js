@@ -21,9 +21,10 @@
   const load3d = () => import('./gift3d.js')
     .then((m) => { stage3d = m.createGiftStage(stageCanvas, { reduce }); card.classList.add('has3d'); stage3d.idle(); if (current) show(current, true); })
     .catch(() => { stage3d = null; });
+  const loadCabinet = () => import('./cabinet3d.js').then((m) => m.startCabinet({ cabinet: $('.cabinet'), grid, icons: W.map((x) => x.icon), reduce })).catch(() => {});
   const loadHero = () => import('./hero3d.js').then((m) => m.startHero($('#hero3d'), { reduce })).catch(() => {});
   const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
-  idle(load3d); idle(loadHero);
+  idle(load3d); idle(loadHero); idle(loadCabinet);
 
   // ---- tiny bell synth: original pentatonic chimes, no melody borrowed from anywhere
   let ac;
@@ -76,6 +77,7 @@
       cav.tabIndex = on ? 0 : -1;
     });
     const c = opened.size;
+    window.dispatchEvent(new Event('doors:sync'));
     $('#barFill').style.width = (c / 25 * 100) + '%';
     $('#bar').setAttribute('aria-valuenow', c);
     $('#progressTxt').textContent = c === 25 ? 'Every door unwrapped. Now go and build it for everyone.'

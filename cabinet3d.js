@@ -1,0 +1,143 @@
+// The calendar itself, in real 3D: wood-grain doors wrapped in satin ribbon, hinged on the left,
+// opening onto lit compartments with a gold sculpture inside. The DOM buttons stay on top as
+// transparent hit areas (keyboard, screen readers, touch); this module only draws what they are.
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { buildIcon } from './icon3d.js';
+
+const GOLD = 0xd9b878;
+
+function woodTexture(base, dark, seed) {                 // procedural wood grain on a canvas
+  const c = document.createElement('canvas'); c.width = 256; c.height = 320; const g = c.getContext('2d');
+  g.fillStyle = base; g.fillRect(0, 0, 256, 320);
+  let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 70; i++) {
+    const x = rnd() * 256, w = .5 + rnd() * 2.2; g.globalAlpha = .05 + rnd() * .14; g.strokeStyle = dark; g.lineWidth = w;
+    g.beginPath(); g.moveTo(x, 0);
+    for (let y = 0; y <= 320; y += 20) g.lineTo(x + Math.sin(y * .02 + i) * 4 + Math.sin(y * .07 + seed) * 1.5, y);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function medallion(n, wine) {
+  const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 56, 8, 80, 80, 80);
+  r.addColorStop(0, wine ? '#8a2a4a' : '#fffaf0'); r.addColorStop(1, wine ? '#4d0e23' : '#eadbbd');
+  g.fillStyle = r; g.beginPath(); g.arc(80, 80, 78, 0, 7); g.fill();
+  g.strokeStyle = 'rgba(217,184,120,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(80, 80, 66, 0, 7); g.stroke();
+  g.fillStyle = wine ? '#f8f1e4' : '#5e1429'; g.font = 'italic 600 74px "Cormorant Garamond", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(String(n), 80, 86);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function glowTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,236,170,.95)'); r.addColorStop(.5, 'rgba(255,200,110,.35)'); r.addColorStop(1, 'rgba(255,190,90,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+}
+
+export function startCabinet({ cabinet, grid, icons, reduce = false }) {
+  const canvas = document.createElement('canvas'); canvas.className = 'cab3d'; cabinet.insertBefore(canvas, cabinet.firstChild);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5;
+  const key = new THREE.DirectionalLight(0xfff0d8, 1.35); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; scene.add(key, key.target);
+  const cam = new THREE.PerspectiveCamera(30, 1, 10, 6000);
+
+  const woodWine = woodTexture('#5a1327', '#240510', 7), woodIvory = woodTexture('#f1e6cf', '#a98a55', 11);
+  const glow = glowTexture(), goldMat = new THREE.MeshPhysicalMaterial({ color: 0xc99a3e, metalness: 1, roughness: .28, clearcoat: .6, side: THREE.DoubleSide });
+  const satinGold = new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: .3, clearcoat: .4 });
+  const satinWine = new THREE.MeshPhysicalMaterial({ color: 0x6b1a31, roughness: .35, sheen: 1, sheenColor: new THREE.Color(0xff9bb0), clearcoat: .5 });
+  const innerMat = (n) => new THREE.MeshStandardMaterial({ color: 0x3a0a1a, emissive: n === 25 ? 0xd9a040 : 0xc98a3a, emissiveIntensity: .45, roughness: .8, side: THREE.BackSide });
+
+  let items = [], W = 0, H = 0, raf = 0, hover = 0;
+  const dispose = () => { items.forEach((it) => { scene.remove(it.root); it.root.traverse((o) => o.geometry && o.geometry.dispose()); }); items = []; };
+
+  function build() {
+    dispose();
+    const cr = cabinet.getBoundingClientRect(); W = Math.round(cr.width); H = Math.round(cr.height);
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px'; renderer.setSize(W, H, false);
+    const dist = (H / 2) / Math.tan(cam.fov * Math.PI / 360);
+    cam.aspect = W / H; cam.position.set(W / 2, -H / 2, dist); cam.lookAt(W / 2, -H / 2, 0); cam.updateProjectionMatrix();
+    key.position.set(W * .1, H * .35, dist * .9); key.target.position.set(W / 2, -H / 2, 0);
+    const sc = key.shadow.camera; sc.left = -W; sc.right = W; sc.top = H; sc.bottom = -H; sc.near = 10; sc.far = dist * 3; sc.updateProjectionMatrix();
+
+    const gr = grid.getBoundingClientRect(), back = new THREE.Group(); scene.add(back); items.push({ root: back, li: document.createElement('i'), hinge: { rotation: {} }, lamp: { material: {} }, holder: {}, dummy: true });
+    const bk = new THREE.Mesh(new THREE.PlaneGeometry(gr.width, gr.height), new THREE.MeshStandardMaterial({ color: 0x2a0612, roughness: .9 }));
+    bk.position.set(gr.left - cr.left + gr.width / 2, -(gr.top - cr.top + gr.height / 2), -90); bk.receiveShadow = true; back.add(bk);
+    grid.querySelectorAll('.slot').forEach((li, idx) => {
+      const n = +li.dataset.n, r = li.getBoundingClientRect(), w = r.width, h = r.height, x0 = r.left - cr.left, y0 = r.top - cr.top;
+      const odd = (idx % 2) === 0, wine = odd && n !== 25, grand = n === 25, D = Math.min(w, h) * .42;
+      const root = new THREE.Group(); root.position.set(x0, -y0, 0);
+
+      // compartment: a recessed, lit box behind the door
+      const cav = root.userData.cav = new THREE.Mesh(new THREE.BoxGeometry(w, h, D), innerMat(n)); cav.position.set(w / 2, -h / 2, -D / 2); cav.receiveShadow = true; root.add(cav);
+      const lamp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glow, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+      lamp.scale.set(w * 1.4, h * 1.4, 1); lamp.position.set(w / 2, -h * .55, -D * .35); root.add(lamp);
+      const holder = new THREE.Group(); holder.position.set(w / 2, -h * .46, -D * .5); holder.visible = false; root.add(holder);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(w * .2, w * .26, h * .07, 40), new THREE.MeshPhysicalMaterial({ color: 0x1f0610, metalness: .4, roughness: .3, clearcoat: 1 }));
+      ped.position.y = -h * .2; holder.add(ped);
+      const ico = buildIcon(icons[n - 1], goldMat); ico.scale.setScalar(ico.userData.norm * h * .2); ico.position.y = h * .02; ico.rotation.y = .25; holder.add(ico);
+
+      // door: wood-grain panel, satin ribbon cross, bow, medallion; hinged on the left edge
+      const hinge = new THREE.Group(); hinge.position.set(0, 0, 0); root.add(hinge);
+      const door = new THREE.Group(); door.position.set(w / 2, -h / 2, 0); hinge.add(door);
+      const face = grand
+        ? new THREE.MeshPhysicalMaterial({ color: 0xd9b878, metalness: 1, roughness: .22, clearcoat: .8 })
+        : new THREE.MeshPhysicalMaterial({ map: wine ? woodWine : woodIvory, roughness: .45, clearcoat: .5, clearcoatRoughness: .25 });
+      const panel = new THREE.Mesh(new RoundedBoxGeometry(w - 2, h - 2, 12, 4, 3), face); panel.position.z = 6; panel.castShadow = panel.receiveShadow = true; door.add(panel);
+      const rib = grand ? satinWine : (wine ? satinGold : satinWine), rw = w * .12;
+      const v = new THREE.Mesh(new RoundedBoxGeometry(rw, h - 2, 14, 3, 2), rib), hz = new THREE.Mesh(new RoundedBoxGeometry(w - 2, rw, 14, 3, 2), rib);
+      v.position.z = hz.position.z = 6.4; v.castShadow = hz.castShadow = true; door.add(v, hz);
+      const med = new THREE.Mesh(new THREE.CylinderGeometry(w * .22, w * .22, 7, 48), satinGold); med.rotation.x = Math.PI / 2; med.position.z = 15; med.castShadow = true; door.add(med);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(w * .2, 48), new THREE.MeshStandardMaterial({ map: medallion(n, wine || grand), roughness: .4 })); disc.position.z = 18.6; door.add(disc);
+      const knot = new THREE.Mesh(new RoundedBoxGeometry(rw * 1.5, rw * 1.1, 12, 3, 3), rib); knot.position.set(0, h * .4, 14); door.add(knot);
+      for (const k of [-1, 1]) {
+        const loop = new THREE.Mesh(new THREE.TorusGeometry(w * .08, rw * .28, 12, 32), rib); loop.scale.set(1.2, 1, .45); loop.position.set(k * w * .09, h * .42, 15); loop.rotation.z = k * .5; door.add(loop);
+      }
+
+      Object.assign(root.userData, { hinge, lamp, holder });
+      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, angle: 0, target: 0, w });
+    });
+    sync(true);
+  }
+
+  function sync(snap) {
+    items.filter((it) => !it.dummy).forEach((it) => {
+      const open = it.li.classList.contains('open');
+      it.open = open; it.target = open ? -1.85 : (it.hover ? -.2 : 0);
+      if (snap || reduce) it.angle = it.target;
+    });
+    kick();
+  }
+  function frame() {
+    raf = 0; let moving = false;
+    for (const it of items) {
+      if (it.dummy) continue;
+      const tgt = it.open ? -1.85 : (it.hover ? -.2 : 0);
+      it.target = tgt; const d = tgt - it.angle;
+      if (Math.abs(d) > .002) { it.angle += d * (reduce ? 1 : .11); moving = true; } else it.angle = tgt;
+      it.hinge.rotation.y = it.angle;
+      const k = THREE.MathUtils.clamp(-it.angle / 1.2, 0, 1);
+      it.root.userData.cav.visible = it.angle < -.03; it.lamp.material.opacity = k * .6; it.holder.visible = k > .02; it.holder.scale.setScalar(.6 + .4 * k);
+      it.holder.rotation.y = it.open ? performance.now() / 4000 % 6.283 * 0 : 0;
+    }
+    renderer.render(scene, cam);
+    if (moving) raf = requestAnimationFrame(frame);
+  }
+  const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
+
+  grid.addEventListener('pointerover', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { it.hover = !!li && it.li === li && !it.open; }); kick(); });
+  grid.addEventListener('pointerleave', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; }); kick(); });
+  grid.addEventListener('focusin', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { it.hover = !!li && it.li === li && !it.open; }); kick(); });
+  grid.addEventListener('focusout', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; }); kick(); });
+  window.addEventListener('doors:sync', () => sync(false));
+  let rt; const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 140); };
+  new ResizeObserver(rebuild).observe(cabinet);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(build);
+  build();
+  grid.classList.add('gl');
+}
