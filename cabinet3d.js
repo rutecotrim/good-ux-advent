@@ -101,7 +101,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
 
       door.traverse((m) => { if (m.isMesh) m.material = m.material.clone(); });
       Object.assign(root.userData, { hinge, lamp, holder });
-      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, angle: 0, target: 0, w });
+      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, ico, angle: 0, target: 0, w });
     });
     sync(true);
   }
@@ -125,17 +125,19 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
       it.hinge.rotation.y = it.angle;
       const k = THREE.MathUtils.clamp(-it.angle / 1.2, 0, 1);
       it.root.userData.cav.visible = it.angle < -.03; it.lamp.material.opacity = k * .6; it.holder.visible = k > .02; it.holder.scale.setScalar(.6 + .4 * k);
-      it.holder.rotation.y = it.open ? performance.now() / 4000 % 6.283 * 0 : 0;
+      // hovering an open door spins the sculpture; it eases to a stop when the pointer leaves
+      it.w = (it.w || 0) + (((it.spin && !reduce) ? 2.4 : 0) - (it.w || 0)) * .08;
+      if (Math.abs(it.w) > .02) { it.ico.rotation.y += it.w / 60; moving = true; }
     }
     renderer.render(scene, cam);
     if (moving) raf = requestAnimationFrame(frame);
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
-  grid.addEventListener('pointerover', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { it.hover = !!li && it.li === li && !it.open && !it.locked; }); kick(); });
-  grid.addEventListener('pointerleave', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; }); kick(); });
-  grid.addEventListener('focusin', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { it.hover = !!li && it.li === li && !it.open && !it.locked; }); kick(); });
-  grid.addEventListener('focusout', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; }); kick(); });
+  grid.addEventListener('pointerover', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { const me = !!li && it.li === li; it.hover = me && !it.open && !it.locked; it.spin = me && it.open; }); kick(); });
+  grid.addEventListener('pointerleave', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; it.spin = false; }); kick(); });
+  grid.addEventListener('focusin', (e) => { const li = e.target.closest('.slot'); items.filter((it) => !it.dummy).forEach((it) => { const me = !!li && it.li === li; it.hover = me && !it.open && !it.locked; it.spin = me && it.open; }); kick(); });
+  grid.addEventListener('focusout', () => { items.filter((it) => !it.dummy).forEach((it) => { it.hover = false; it.spin = false; }); kick(); });
   window.addEventListener('doors:sync', () => sync(false));
   let rt; const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 140); };
   new ResizeObserver(rebuild).observe(cabinet);
