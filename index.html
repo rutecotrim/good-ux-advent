@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23551126'/%3E%3Cpath d='m24 8 4.6 10 10.4 1.2-7.8 7 2.2 10.3L24 31l-9.4 5.5 2.2-10.3-7.8-7L19.400 18z' fill='%23d9b878'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>try{var t=JSON.parse(localStorage.getItem('goodux-theme'));if(!t&&matchMedia('(prefers-contrast: more)').matches)t='hc';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <link rel="stylesheet" href="styles.css">
@@ -18,10 +19,15 @@
 <canvas id="hero3d" aria-hidden="true"></canvas>
 
 
+<div class="toggles">
+    <button class="sound" id="theme" type="button" aria-pressed="false" aria-label="High contrast theme">
+      <span class="sound-ico" aria-hidden="true">◐</span><span class="sound-txt">High contrast</span>
+    </button>
+    <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Toggle sound">
+      <span class="sound-ico" aria-hidden="true">♪</span><span class="sound-txt">Sound on</span>
+    </button>
+  </div>
 <header class="hero">
-  <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="Toggle sound">
-    <span class="sound-ico" aria-hidden="true">♪</span><span class="sound-txt">Sound on</span>
-  </button>
   <p class="eyebrow"><span>The UX Wishlist</span><i aria-hidden="true">✦</i><span>Advent Calendar</span></p>
   <h1>
     <span class="h-top">All I want for Christmas is…</span>

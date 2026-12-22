@@ -372,10 +372,11 @@ html,body{overflow-x:clip}                         /* the oversized gift canvas 
 .gift-nav .share{border-color:var(--wine-800)!important}
 .final .gift-nav .share{border-color:var(--gold)!important}
 
-/* sound toggle: always visible, above all decoration, aligned right */
-.sound{position:fixed!important;top:14px;right:14px;z-index:60;background:#3a0a1a;color:var(--gold-hi);box-shadow:0 6px 18px rgba(0,0,0,.45);padding:10px 18px}
+/* toggles: always visible, above all decoration, aligned right */
+.toggles{position:fixed;top:14px;right:14px;z-index:60;display:flex;gap:10px}
+.sound{position:static!important;z-index:60;background:#3a0a1a;color:var(--gold-hi);box-shadow:0 6px 18px rgba(0,0,0,.45);padding:10px 18px}
 .sound:hover{background:#4d0e23}
-@media (max-width:560px){.sound{top:10px;right:10px}}
+@media (max-width:560px){.toggles{top:10px;right:10px;gap:6px}}
 
 /* messages appear in the middle of the screen, larger; warnings carry an icon on the left */
 .toast{top:50%;bottom:auto;translate:-50% calc(-50% + 16px);display:inline-flex;align-items:center;gap:14px;padding:18px 30px;font-size:20px;max-width:min(92vw,520px);text-align:left;border-radius:18px}
@@ -385,3 +386,32 @@ html,body{overflow-x:clip}                         /* the oversized gift canvas 
 
 /* long text reads better left-aligned; only the headline stays centered */
 .gift .note{text-align:left;max-width:40ch}
+
+/* ============ HIGH CONTRAST THEME: pure black and white, one yellow accent, thick outlines ============ */
+html[data-theme="hc"]{--hc-y:#ffd400;--gold:#ffd400;--gold-hi:#ffe766;--gold-lo:#ffd400;--beige:#fff;--beige-2:#fff;--ivory:#fff}
+html[data-theme="hc"],html[data-theme="hc"] body{background:#000!important;color:#fff}
+html[data-theme="hc"] #hero3d,html[data-theme="hc"] #dust,html[data-theme="hc"] .cabinet::before,html[data-theme="hc"] .cabinet::after{display:none!important}
+html[data-theme="hc"] .eyebrow,html[data-theme="hc"] .sub,html[data-theme="hc"] .h-top,html[data-theme="hc"] .progress p,html[data-theme="hc"] footer,html[data-theme="hc"] footer *{color:#fff!important;opacity:1!important}
+html[data-theme="hc"] .h-big{background:none!important;-webkit-text-fill-color:var(--hc-y)!important;color:var(--hc-y)!important;animation:none;filter:none}
+html[data-theme="hc"] .cabinet{background:#000;box-shadow:0 0 0 3px #fff}
+html[data-theme="hc"] .grid.gl{box-shadow:none!important}
+html[data-theme="hc"] .gift,html[data-theme="hc"] .gift.final{background:#000!important;color:#fff;border:3px solid #fff;box-shadow:none}
+html[data-theme="hc"] .gift::before,html[data-theme="hc"] .gift::after{display:none}
+html[data-theme="hc"] .gift .wish,html[data-theme="hc"] .gift .lead,html[data-theme="hc"] .gift .note,html[data-theme="hc"] .gift .track,html[data-theme="hc"] .gift .wish em{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1}
+html[data-theme="hc"] .gift .wish em,html[data-theme="hc"] .gift .track{color:var(--hc-y)!important;-webkit-text-fill-color:var(--hc-y)!important}
+html[data-theme="hc"] .learn{background:#000;border:2px solid #fff;border-left:6px solid var(--hc-y)}
+html[data-theme="hc"] .learn-k,html[data-theme="hc"] .learn-s{color:var(--hc-y)!important}
+html[data-theme="hc"] .learn-t,html[data-theme="hc"] .learn-b,html[data-theme="hc"] .gift.final .learn-t,html[data-theme="hc"] .gift.final .learn-b{color:#fff!important}
+html[data-theme="hc"] .gift-nav{border-top:2px solid #fff}
+html[data-theme="hc"] .sound,html[data-theme="hc"] .ghost,html[data-theme="hc"] .gift-nav button,html[data-theme="hc"] .final .gift-nav button{background:#000!important;color:#fff!important;border:2px solid #fff!important;box-shadow:none}
+html[data-theme="hc"] .sound:hover,html[data-theme="hc"] .ghost:hover,html[data-theme="hc"] .gift-nav button:hover{background:#fff!important;color:#000!important}
+html[data-theme="hc"] .gift-nav .share,html[data-theme="hc"] .final .gift-nav .share{background:var(--hc-y)!important;color:#000!important;border-color:var(--hc-y)!important}
+html[data-theme="hc"] .gift-nav .share:hover{background:#fff!important}
+html[data-theme="hc"] .gift-nav button[disabled]{opacity:1;color:#bdbdbd!important;border-style:dashed!important}
+html[data-theme="hc"] :focus-visible{outline:4px solid var(--hc-y);outline-offset:3px;box-shadow:0 0 0 7px #000}
+html[data-theme="hc"] .bar{background:#444;height:8px;border:1px solid #fff}
+html[data-theme="hc"] .bar i{background:var(--hc-y)}
+html[data-theme="hc"] .toast,html[data-theme="hc"] .toast.warn{background:#000;color:#fff;box-shadow:0 0 0 3px #fff}
+html[data-theme="hc"] .toast-ico{color:var(--hc-y)}
+html[data-theme="hc"] .slot.locked .door{opacity:1}
+html[data-theme="hc"] .gift .stage{filter:none}

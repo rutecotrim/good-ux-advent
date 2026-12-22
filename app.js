@@ -217,8 +217,19 @@
   // ---- extras
   $('#reset').onclick = () => { opened.clear(); store.set(KEY, []); sync(); setIdle(); stage3d && stage3d.idle(); toast('All doors rewrapped.'); };
   const sb = $('#sound');
+  // ---- theme: default or high contrast (also follows the OS "more contrast" setting on first visit)
+  const THEME_KEY = 'goodux-theme';
+  const savedTheme = store.get(THEME_KEY, null);
+  let theme = savedTheme || (matchMedia('(prefers-contrast: more)').matches ? 'hc' : 'default');
+  const tb = $('#theme');
+  const paintTheme = () => {
+    document.documentElement.dataset.theme = theme;
+    tb.setAttribute('aria-pressed', theme === 'hc'); tb.querySelector('.sound-txt').textContent = theme === 'hc' ? 'High contrast on' : 'High contrast';
+    window.dispatchEvent(new Event('theme:change'));
+  };
+  tb.onclick = () => { theme = theme === 'hc' ? 'default' : 'hc'; store.set(THEME_KEY, theme); paintTheme(); toast(theme === 'hc' ? 'High contrast theme on.' : 'Default theme on.'); };
   const paintSound = () => { sb.setAttribute('aria-pressed', soundOn); sb.querySelector('.sound-txt').textContent = soundOn ? 'Sound on' : 'Sound off'; };
-  paintSound();
+  paintSound(); paintTheme();
   sb.onclick = () => { soundOn = !soundOn; store.set(SKEY, soundOn); paintSound(); if (soundOn) { glassNote('G6'); swell('C3'); } };
 
   // ---- drifting gold dust
