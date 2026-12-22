@@ -50,11 +50,13 @@
     : (bell(SCALE[n % SCALE.length]), bell(SCALE[(n + 2) % SCALE.length] / 2, .14, .07));
 
   // ---- build the calendar
+  let rowEl;
   ORDER.forEach((n) => {
-    const w = W[n - 1], li = document.createElement('li');
+    const w = W[n - 1], li = document.createElement('div');
     li.className = 'slot' + (n === 25 ? ' grand' : '');
     li.dataset.n = n;
-    const sz = window.SIZES[n - 1]; li.style.setProperty('--cs', sz[0]); li.style.setProperty('--rs', sz[1]); if (sz[0] > 1 || sz[1] > 1) li.classList.add('big');
+    const row = (n - 1) / 5 | 0, L = window.LAYOUT[row];
+    li.style.setProperty('--w', L.w[(n - 1) % 5]);
     li.innerHTML = `
       <button class="cavity" type="button" tabindex="-1" aria-label="Re-read wish ${n}">
         ${svg(w.icon)}<span class="cav-n">nº ${n}</span>
@@ -64,7 +66,8 @@
         <svg class="bow" viewBox="0 0 60 36" aria-hidden="true"><path d="M30 24C20 34 4 34 3 22 2 10 18 6 30 20 42 6 58 10 57 22 56 34 40 34 30 24Z" opacity=".95"/><circle cx="30" cy="22" r="5" fill="currentColor"/></svg>
         <span class="seal"><b>${n}</b></span>
       </button>`;
-    grid.appendChild(li);
+    if ((n - 1) % 5 === 0) { rowEl = document.createElement('div'); rowEl.className = 'row'; rowEl.style.setProperty('--ra', (5 / (1.18 * L.h)).toFixed(3)); grid.appendChild(rowEl); }
+    rowEl.appendChild(li);
   });
   const slot = (n) => grid.querySelector(`.slot[data-n="${n}"]`);
 
