@@ -100,20 +100,6 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
       v.position.z = hz.position.z = 6.4; v.castShadow = hz.castShadow = true; door.add(v, hz);
       const med = new THREE.Mesh(new THREE.CylinderGeometry(u * .22, u * .22, 7, 48), hc() ? hcYellow : satinGold); med.rotation.x = Math.PI / 2; med.position.z = 15; med.castShadow = true; door.add(med);
       const disc = new THREE.Mesh(new THREE.CircleGeometry(u * .2, 48), new THREE.MeshStandardMaterial({ map: medallion(n, wine || grand, hc()), roughness: .4 })); disc.position.z = 18.6; door.add(disc);
-      // bow: two flat teardrop loops with open centres, two notched tails and a small knot (reads as a ribbon, not a pastry)
-      const by = h * .41, L = u * .46, Wd = u * .2, ex = { depth: 5, bevelEnabled: true, bevelSize: 1, bevelThickness: 1.2, bevelSegments: 2, curveSegments: 20 };
-      const leaf = (len, wid) => { const s = new THREE.Shape(); s.moveTo(0, 0); s.bezierCurveTo(len * .25, wid * 1.05, len * .85, wid * 1.15, len, 0); s.bezierCurveTo(len * .85, -wid * 1.15, len * .25, -wid * 1.05, 0, 0); return s; };
-      const loopShape = leaf(L, Wd), hole = leaf(L * .66, Wd * .5); hole.getPoints(); 
-      const holePath = new THREE.Path(hole.getPoints(20).map((p) => new THREE.Vector2(p.x + L * .2, p.y))); loopShape.holes.push(holePath);
-      const loopGeo = new THREE.ExtrudeGeometry(loopShape, ex);
-      for (const k of [-1, 1]) {
-        const lp = new THREE.Mesh(loopGeo, rib); lp.position.set(0, by, 9); lp.rotation.z = k > 0 ? .42 : Math.PI - .42; lp.scale.y = k > 0 ? 1 : -1; lp.castShadow = true; door.add(lp);
-        const tail = new THREE.Shape(), tw = rw * .62, tl = u * .42;
-        tail.moveTo(-tw, 0); tail.lineTo(tw, 0); tail.lineTo(tw * 1.1, -tl); tail.lineTo(0, -tl * .8); tail.lineTo(-tw * 1.1, -tl); tail.closePath();
-        const tm = new THREE.Mesh(new THREE.ExtrudeGeometry(tail, { ...ex, depth: 3 }), rib); tm.position.set(k * u * .02, by, 8); tm.rotation.z = k * .42; tm.castShadow = true; door.add(tm);
-      }
-      const knot = new THREE.Mesh(new RoundedBoxGeometry(rw * 1.15, rw * 1.05, 9, 3, 3), rib); knot.position.set(0, by, 11); knot.castShadow = true; door.add(knot);
-
       door.traverse((m) => { if (m.isMesh) m.material = m.material.clone(); });
       Object.assign(root.userData, { hinge, lamp, holder });
       scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, ico, angle: 0, target: 0, w });
