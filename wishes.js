@@ -69,12 +69,12 @@ window.WISHES = [
   { n: 23, wish: "A handoff with no “quick question”.",
     note: "States, edge cases, spacing, specs. All in one place. The dream: zero “is this final-final?”",
     icon: '<rect x="4" y="13" width="14" height="22" rx="2"/><rect x="30" y="13" width="14" height="22" rx="2"/><path d="M21 24h6m-3-3.500 3.500 3.500-3.500 3.500"/>' },
-  { n: 24, wish: "GOOD UX.", finally: "Finally.",
+  { n: 24, wish: "A platform built for everyone.", finally: "Universal Design.",
+    note: "One more door and a promise: design for the edges and the middle takes care of itself. Captions, curb cuts, voice control and dark mode all began as accommodations and ended up in everybody's pocket. Build it for everyone from the start, not as an afterthought.",
+    icon: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="14.500" r="2.600"/><path d="M13.500 20.500 24 22.500l10.500-2M24 22.500V31m0 0-5 9m5-9 5 9"/>' },
+  { n: 25, wish: "GOOD UX.", finally: "Finally.",
     note: "No tricks. No dark patterns. No treasure maps. Just things that work, for the people who use them. Merry Christmas, and may all your flows be frictionless.",
-    icon: '<path d="m24 4 5.600 12.200 13.400 1.500-10 9 2.800 13.200L24 33l-11.800 6.900L15 26.700l-10-9 13.400-1.500z"/>' },
-  { n: 25, wish: "A platform built for everyone.", finally: "Universal Design.",
-    note: "One last door and a promise: design for the edges and the middle takes care of itself. Captions, curb cuts, voice control and dark mode all began as accommodations and ended up in everybody's pocket. Build it for everyone from the start, not as an afterthought.",
-    icon: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="14.500" r="2.600"/><path d="M13.500 20.500 24 22.500l10.500-2M24 22.500V31m0 0-5 9m5-9 5 9"/>' }
+    icon: '<path d="m24 4 5.600 12.200 13.400 1.500-10 9 2.800 13.200L24 33l-11.800 6.900L15 26.700l-10-9 13.400-1.500z"/>' }
 ];
 // Scattered, like a real calendar. 25 is always last, and always special.
 // gentle size variation: relative widths per row (all doors stay close in size) and a height factor per row
@@ -205,13 +205,14 @@ window.LEARN = {
   "body": "When design and code share tokens, states and specs in one place, there is nothing left to interpret. Fewer gaps between the two means fewer \"quick questions\" and fewer surprises in review."
  },
  "24": {
-  "rule": "The peak-end rule",
-  "source": "Daniel Kahneman and Barbara Fredrickson",
-  "body": "People judge an experience mostly by its most intense moment and by how it ends. Good UX is what you get when every small rule above is kept, and the last step feels as good as the first."
- },
- "25": {
   "rule": "The seven principles of Universal Design",
   "source": "Ron Mace and colleagues, Center for Universal Design, NC State University, 1997",
   "body": "Equitable use. Flexibility in use. Simple and intuitive use. Perceptible information. Tolerance for error. Low physical effort. Size and space for approach and use. Designing for the widest range of people is not a special mode. It is the standard."
+ },
+ "25": {
+  "rule": "The peak-end rule",
+  "source": "Daniel Kahneman and Barbara Fredrickson",
+  "body": "People judge an experience mostly by its most intense moment and by how it ends. Good UX is what you get when every small rule above is kept, and the last step feels as good as the first."
  }
+
 };

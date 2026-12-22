@@ -21,16 +21,26 @@ function woodTexture(base, dark, seed) {                 // procedural wood grai
   g.globalAlpha = 1;
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+// draw text with its ink (not its advance box) centred on a point, so old-style and italic numerals sit dead centre in the disc
+function inkCentered(g, str, cx, cy) {
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const m = g.measureText(str);
+  g.fillText(str, cx - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2, cy - (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2);
+}
 function medallion(n, wine, hc) {
   const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d');
-  if (hc) { g.fillStyle = '#ffd400'; g.beginPath(); g.arc(80, 80, 78, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 6; g.beginPath(); g.arc(80, 80, 66, 0, 7); g.stroke(); g.fillStyle = '#000'; g.font = '700 70px Roboto, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 80, 84); const t0 = new THREE.CanvasTexture(c); t0.colorSpace = THREE.SRGBColorSpace; return t0; }
+  if (hc) { g.fillStyle = '#ffd400'; g.beginPath(); g.arc(80, 80, 78, 0, 7); g.fill(); g.strokeStyle = '#000'; g.lineWidth = 6; g.beginPath(); g.arc(80, 80, 66, 0, 7); g.stroke(); g.fillStyle = '#000'; g.font = '700 70px Roboto, Arial, sans-serif'; inkCentered(g, String(n), 80, 80); const t0 = new THREE.CanvasTexture(c); t0.colorSpace = THREE.SRGBColorSpace; return t0; }
   const r = g.createRadialGradient(64, 56, 8, 80, 80, 80);
   r.addColorStop(0, wine ? '#8a2a4a' : '#fffaf0'); r.addColorStop(1, wine ? '#4d0e23' : '#eadbbd');
   g.fillStyle = r; g.beginPath(); g.arc(80, 80, 78, 0, 7); g.fill();
   g.strokeStyle = 'rgba(217,184,120,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(80, 80, 66, 0, 7); g.stroke();
-  g.fillStyle = wine ? '#f8f1e4' : '#5e1429'; g.font = 'italic 600 74px "Cormorant Garamond", Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(String(n), 80, 86);
+  g.fillStyle = wine ? '#f8f1e4' : '#5e1429'; g.font = 'italic 600 74px "Cormorant Garamond", Georgia, serif'; inkCentered(g, String(n), 80, 80);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function dustTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.5, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function glowTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
@@ -110,7 +120,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   function sync(snap) {
     items.filter((it) => !it.dummy).forEach((it) => {
       const open = it.li.classList.contains('open');
-      it.locked = it.li.classList.contains('locked'); it.ready = it.li.classList.contains('next'); it.door.traverse((m) => { if (m.isMesh) { m.material.transparent = true; m.material.opacity = it.ready ? .55 : 1; m.material.depthWrite = !it.ready; } }); if (it.locked) it.hover = false;
+      it.locked = it.li.classList.contains('locked'); it.ready = it.li.classList.contains('next'); it.door.traverse((m) => { if (m.isMesh) { m.material.transparent = true; m.material.opacity = 1; m.material.depthWrite = true; } }); if (it.locked) it.hover = false;
       it.open = open; it.target = open ? -1.85 : (it.hover ? -.2 : 0);
       if (snap || reduce) it.angle = it.target;
     });
@@ -118,20 +128,44 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   }
   function frame() {
     raf = 0; let moving = false;
+    const nowT = performance.now() / 1000, dt = Math.min(.05, nowT - (frame.t || nowT)); frame.t = nowT;
     for (const it of items) {
       if (it.dummy) continue;
       const tgt = it.open ? -1.85 : (it.hover ? -.2 : 0);
       it.target = tgt; const d = tgt - it.angle;
       if (Math.abs(d) > .002) { it.angle += d * (reduce ? 1 : .11); moving = true; } else it.angle = tgt;
-      it.hinge.rotation.y = it.angle;
+      // contact: the door reaches its frame -> a small rebound (damped spring) and a puff of dust
+      if (it.angle < -.5) it.closing = true;
+      if (it.closing && it.target === 0 && it.angle > -.05) { it.closing = false; if (!reduce) { it.ov = -1.5; impact(it); } }
+      if (it.ov || it.off) {
+        it.ov = (it.ov || 0) + (-190 * (it.off || 0) - 15 * (it.ov || 0)) * dt; it.off = (it.off || 0) + it.ov * dt;
+        if (Math.abs(it.off) < .0008 && Math.abs(it.ov) < .01) it.off = it.ov = 0; else moving = true;
+      }
+      it.hinge.rotation.y = it.angle + (it.off || 0);
       const k = THREE.MathUtils.clamp(-it.angle / 1.2, 0, 1);
       it.root.userData.cav.visible = it.angle < -.03; it.lamp.material.opacity = k * .6; it.holder.visible = k > .02; it.holder.scale.setScalar(.6 + .4 * k);
       // hovering an open door spins the sculpture; it eases to a stop when the pointer leaves
       it.w = (it.w || 0) + (((it.spin && !reduce) ? 2.4 : 0) - (it.w || 0)) * .08;
       if (Math.abs(it.w) > .02) { it.ico.rotation.y += it.w / 60; moving = true; }
     }
+    for (let i = puffs.length - 1; i >= 0; i--) {
+      const p = puffs[i]; p.t += dt; const u = p.t / p.life;
+      if (u >= 1) { scene.remove(p.s); p.s.material.dispose(); puffs.splice(i, 1); continue; }
+      p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.vx *= .97; p.vy *= .97;
+      p.s.scale.setScalar(p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - u, 2))); p.s.material.opacity = p.a * (1 - u) * (1 - u); moving = true;
+    }
     renderer.render(scene, cam);
     if (moving) raf = requestAnimationFrame(frame);
+  }
+  const puffs = [], dustTex = dustTexture();
+  function impact(it) {                                       // dust kicked up along the free edge of the door as it meets the frame
+    const r = it.li.getBoundingClientRect(), cr = cabinet.getBoundingClientRect(), w = r.width, h = r.height, x0 = r.left - cr.left, y0 = r.top - cr.top;
+    for (let i = 0; i < 12; i++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: hc() ? 0xffffff : 0xe8d9bd, transparent: true, opacity: 0, depthWrite: false }));
+      s.position.set(x0 + w - 3, -(y0 + h * (.08 + Math.random() * .84)), 24); scene.add(s);
+      puffs.push({ s, t: 0, life: .55 + Math.random() * .4, vx: 18 + Math.random() * 45, vy: 8 + Math.random() * 26, r0: 8 + Math.random() * 6, r1: 30 + Math.random() * 26, a: .5 + Math.random() * .2 });
+    }
+    kick();
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
 

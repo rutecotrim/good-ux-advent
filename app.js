@@ -44,7 +44,7 @@
     const echo = new T.FeedbackDelay({ delayTime: .26, feedback: .28, wet: .18 });
     const chorus = new T.Chorus(2.2, 3.5, .6).start();
     const out = new T.Volume(-2).toDestination();
-    const thud = new T.MembraneSynth({ pitchDecay: .03, octaves: 2.5, envelope: { attack: .001, decay: .2, sustain: 0, release: .12 } }); thud.volume.value = -9; thud.chain(rev, out);
+    const lp = new T.Filter(420, 'lowpass'); const thud = new T.Synth({ oscillator: { type: 'sine' }, envelope: { attack: .014, decay: .16, sustain: 0, release: .1 } }); thud.volume.value = -14; thud.chain(lp, rev, out);
     const glass = new T.PolySynth(T.FMSynth, {
       harmonicity: 3.01, modulationIndex: 1.8, oscillator: { type: 'sine' }, modulation: { type: 'sine' },
       envelope: { attack: .004, decay: 1.2, sustain: 0, release: 1.4 }, modulationEnvelope: { attack: .002, decay: .5, sustain: 0, release: .7 },
@@ -54,7 +54,7 @@
     }); choir.maxPolyphony = 8; choir.volume.value = -17; choir.chain(chorus, rev, out);
     // wake every voice once, silently, so the first real note does not compile anything
     glass.triggerAttackRelease('C6', .01, T.now(), 0); choir.triggerAttackRelease('C4', .01, T.now(), 0);
-    thud.triggerAttackRelease('C2', .01, T.now(), 0);
+    thud.triggerAttackRelease('G2', .01, T.now(), 0);
     return (fx = { T, glass, choir, thud });
   })()));
   idle(() => loadTone().then(() => setTimeout(prep, 300)));
@@ -72,12 +72,10 @@
     const f = s.T.Frequency(root), chord = [f.transpose(0), f.transpose(7), f.transpose(12), f.transpose(19), ...(big ? [f.transpose(24), f.transpose(28)] : [])].map((x) => x.toNote());
     s.choir.triggerAttackRelease(chord, big ? 4.5 : 2.6, s.T.now() + .03, big ? .6 : .45);
   }
-  // the little doors shutting: soft wooden thuds in quick succession, then a falling glass sigh
-  async function closeSound(count) {
+  // all the little doors shutting: ONE soft, low "bup" however many were open (no run of knocks, no extra notes)
+  async function closeSound() {
     if (!soundOn) return; const s = await sound(); if (!s) return;
-    const t0 = s.T.now() + .03, thuds = Math.min(Math.max(count, 1), 6);
-    for (let i = 0; i < thuds; i++) s.thud.triggerAttackRelease(i % 2 ? 'G1' : 'C2', '16n', t0 + i * .09, .9 - i * .06);
-    [...GLASS].slice(0, 4).reverse().forEach((g, i) => s.glass.triggerAttackRelease(g, '8n', t0 + .1 + thuds * .09 + i * .12, .35 - i * .05));
+    s.thud.triggerAttackRelease('G2', '8n', s.T.now() + .03, .7);
   }
   const chimeFor = (n) => {
     if (!soundOn) return;
@@ -125,7 +123,7 @@
     window.dispatchEvent(new Event('doors:sync'));
     $('#barFill').style.width = (c / 25 * 100) + '%';
     $('#bar').setAttribute('aria-valuenow', c); $('#bar').setAttribute('aria-valuetext', `${c} of 25 doors unwrapped`);
-    $('#progressTxt').textContent = c === 25 ? 'Every door unwrapped. Now go and build it for everyone.'
+    $('#progressTxt').textContent = c === 25 ? 'Every door unwrapped. Merry Christmas and good UX to all.'
       : `${c} of 25 doors unwrapped. Next up: door ${nextDoor()}.`;
   }
   sync();
@@ -244,8 +242,8 @@
   };
   $('#share').onclick = async () => {
     const w = W[current - 1];
-    const text = current === 24 ? 'All I want for Christmas is… GOOD UX. Finally.'
-      : current === 25 ? 'A platform built for everyone. Universal Design. (Behind the 25th door of the Good UX advent calendar.)'
+    const text = current === 25 ? 'All I want for Christmas is… GOOD UX. Finally.'
+      : current === 24 ? 'A platform built for everyone. Universal Design. (Behind the 24th door of the Good UX advent calendar.)'
       : `All I want for Christmas is… ${w.wish[0].toLowerCase() + w.wish.slice(1)}`;
     const url = location.href.split('#')[0];
     try {
@@ -255,7 +253,7 @@
   };
 
   // ---- extras
-  $('#reset').onclick = () => { closeSound(opened.size); opened.clear(); store.set(KEY, []); sync(); setIdle(); stage3d && stage3d.idle(); toast('All the little doors are closed.'); };
+  $('#reset').onclick = () => { closeSound(); opened.clear(); store.set(KEY, []); sync(); setIdle(); stage3d && stage3d.idle(); toast('All the little doors are closed.'); };
   const sb = $('#sound');
   // ---- theme: default or high contrast (also follows the OS "more contrast" setting on first visit)
   const THEME_KEY = 'goodux-theme';

@@ -339,7 +339,6 @@ body,.track,.track span,.cav-n,.seal b,.learn-s,.prog,#progressTxt{font-variant-
 
 /* doors unlock in order: later doors are dimmed and not-allowed until their turn */
 .slot.locked .door{cursor:not-allowed}
-.slot.next .door{opacity:.55}
 .grid.gl .slot.locked .door{filter:none}
 .grid.gl .slot.next .door{opacity:1}
 .slot.next .door{animation:none}
