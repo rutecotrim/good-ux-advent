@@ -15,6 +15,16 @@
   let soundOn = store.get(SKEY, true);
   let current = null;
 
+  // ---- 3D gift stage (Three.js), loaded in idle time; CSS medal is the fallback
+  let stage3d = null;
+  const stageCanvas = $('#giftCanvas');
+  const load3d = () => import('./gift3d.js')
+    .then((m) => { stage3d = m.createGiftStage(stageCanvas, { reduce }); })
+    .catch(() => { stage3d = null; });
+  const loadHero = () => import('./hero3d.js').then((m) => m.startHero($('#hero3d'), { reduce })).catch(() => {});
+  const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
+  idle(load3d); idle(loadHero);
+
   // ---- tiny bell synth: original pentatonic chimes, no melody borrowed from anywhere
   let ac;
   const SCALE = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
@@ -112,6 +122,11 @@
     $('#prev').disabled = n === 1; $('#next').disabled = n === 24;
     // restart the entrance animation
     card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
+    card.classList.remove('has3d'); void card.offsetWidth;
+    if (stage3d) {
+      card.classList.add('has3d');
+      stage3d.play(n === 24 ? 'gold' : (slot(n).matches(':nth-child(odd)') ? 'burgundy' : 'ivory'));
+    }
     if (!dlg.open) dlg.showModal();
     if (n === 24) {
       setTimeout(() => { const r = card.getBoundingClientRect();
@@ -134,6 +149,7 @@
     if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1);
   });
   dlg.addEventListener('close', () => {
+    stage3d && stage3d.stop();
     const li = current && slot(current);
     if (li) (li.classList.contains('open') ? li.querySelector('.cavity') : li.querySelector('.door')).focus({ preventScroll: true });
   });
