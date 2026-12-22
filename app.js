@@ -184,6 +184,8 @@
       while ((m = re.exec(txt))) { r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length); const y = Math.round(r.getBoundingClientRect().top); if (!lines.length || lines[lines.length - 1].y !== y) lines.push({ y, words: 0 }); lines[lines.length - 1].words++; }
       return lines.length > 1 && lines.some((l) => l.words === 1);
     };
+    el.style.textWrap = '';
+    if (lone()) el.style.textWrap = 'wrap';            // balance can prefer a short first word; plain wrapping fills line 1
     for (let k = 1; k <= 6 && lone(); k++) el.style.fontSize = (base * (1 - k * .02)).toFixed(2) + 'px';
   }
   const fitText = () => ['#giftWish', '#giftNote', '#learnTitle', '#learnBody'].forEach((s) => noWidows($(s)));

@@ -428,3 +428,7 @@ html[data-theme="hc"] .gift .stage{filter:none}
 /* no single-word lines: balanced headlines, tidy paragraphs (app.js shrinks a block a little if one still forms) */
 .gift .wish,.learn-t,h2,.progress p{text-wrap:balance}
 .gift .note,.learn-b,.sub{text-wrap:pretty}
+
+/* source line under the lesson title: Roboto instead of thin italic Cormorant, so it reads at 16px */
+.learn-s{font-family:var(--sans,'Roboto',system-ui,sans-serif);font-style:normal;font-weight:500;font-size:17px;letter-spacing:.01em;color:#5e1429}
+.gift.final .learn-s{color:var(--gold)}
