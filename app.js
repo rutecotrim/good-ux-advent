@@ -21,7 +21,9 @@
   const load3d = () => import('./gift3d.js')
     .then((m) => { stage3d = m.createGiftStage(stageCanvas, { reduce }); })
     .catch(() => { stage3d = null; });
-  if (window.requestIdleCallback) requestIdleCallback(load3d, { timeout: 1500 }); else setTimeout(load3d, 600);
+  const loadHero = () => import('./hero3d.js').then((m) => m.startHero($('#hero3d'), { reduce })).catch(() => {});
+  const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
+  idle(load3d); idle(loadHero);
 
   // ---- tiny bell synth: original pentatonic chimes, no melody borrowed from anywhere
   let ac;
