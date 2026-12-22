@@ -1,11 +1,11 @@
 # Two environments on GitHub Pages:
 #   main    -> https://<user>.github.io/good-ux-advent/          (production)
-#   staging -> https://<user>.github.io/good-ux-advent/staging/  (test)
+#   staging -> https://<user>.github.io/good-ux-advent/staging/  (test, refreshed whenever main deploys)
 name: Deploy Pages
 
 on:
   push:
-    branches: [main, staging]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
