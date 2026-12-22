@@ -17,17 +17,10 @@
   let soundOn = store.get(SKEY, true);
   let current = null;
 
-  // ---- 3D gift stage (Three.js), loaded in idle time; CSS medal is the fallback
-  let stage3d = null;
-  const stageCanvas = $('#giftCanvas');
-  const load3d = () => import('./gift3d.js')
-    .then(async (m) => { const st = m.createGiftStage(stageCanvas, { reduce }); await st.ready(); stage3d = st; card.classList.add('has3d'); stage3d.idle(); if (current) show(current, true); })
-    .catch(() => { stage3d = null; });
-  const loadCabinet = () => import('./cabinet3d.js').then((m) => m.startCabinet({ cabinet: $('.cabinet'), grid, icons: W.map((x) => x.icon), reduce })).catch(() => {});
-  const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
-  // one thing at a time, most important first: the calendar, then the gift on the card, then the sound
-  const later = (fn) => () => new Promise((done) => idle(() => Promise.resolve(fn()).then(done, done)));
-  loadCabinet().then(() => new Promise((r) => setTimeout(r, 450))).then(later(load3d)).then(() => idle(() => loadTone().then(() => setTimeout(prep, 300))));
+  // ---- the moving parts live in scene.js; the sound engine is fetched last, when the page is quiet
+  const stage3d = SCENE.gift($('#giftStage'));
+  const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 4000 }) : setTimeout(fn, 1200);
+  addEventListener('load', () => setTimeout(() => idle(() => loadTone().then(() => setTimeout(prep, 300))), 800));
 
   // ---- sound: Tone.js (vendored, MIT), loaded lazily. Original pentatonic phrases, no melody borrowed from anywhere.
   // Glass: bright FM "crystal" notes with a long reverb tail. Choir: a slow-swelling pad of stacked open fifths.
@@ -45,7 +38,8 @@
     const echo = new T.FeedbackDelay({ delayTime: .26, feedback: .28, wet: .18 });
     const chorus = new T.Chorus(2.2, 3.5, .6).start();
     const out = new T.Volume(-2).toDestination();
-    const lp = new T.Filter(420, 'lowpass'); const thud = new T.Synth({ oscillator: { type: 'sine' }, envelope: { attack: .014, decay: .16, sustain: 0, release: .1 } }); thud.volume.value = -14; thud.chain(lp, rev, out);
+    // the doors shutting: a low wooden body with enough mid tone for laptop and phone speakers, softened by the filter
+    const lp = new T.Filter(760, 'lowpass'), thud = new T.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: .009, decay: .3, sustain: 0, release: .15 } }); thud.volume.value = 1; thud.chain(lp, out); thud.connect(new T.Gain(.25).connect(rev));
     const glass = new T.PolySynth(T.FMSynth, {
       harmonicity: 3.01, modulationIndex: 1.8, oscillator: { type: 'sine' }, modulation: { type: 'sine' },
       envelope: { attack: .004, decay: 1.2, sustain: 0, release: 1.4 }, modulationEnvelope: { attack: .002, decay: .5, sustain: 0, release: .7 },
@@ -77,7 +71,7 @@
   // all the little doors shutting: ONE soft, low "bup" however many were open (no run of knocks, no extra notes)
   async function closeSound() {
     if (!soundOn) return; const s = await sound(); if (!s) return;
-    s.thud.triggerAttackRelease('G2', '8n', s.T.now() + .03, .7);
+    s.thud.triggerAttackRelease('A2', .3, s.T.now() + .01, .9);
   }
   const chimeFor = (n) => {
     if (!soundOn) return;
@@ -91,18 +85,16 @@
   let rowEl;
   ORDER.forEach((n) => {
     const w = W[n - 1], li = document.createElement('div');
-    li.className = 'slot' + (n === 25 ? ' grand' : '');
+    li.className = 'slot' + (n === 25 ? ' grand' : n % 2 ? '' : ' alt');
     li.dataset.n = n;
     const row = (n - 1) / 5 | 0, L = window.LAYOUT[row];
     li.style.setProperty('--w', L.w[(n - 1) % 5]);
     li.innerHTML = `
       <button class="cavity" type="button" tabindex="-1" aria-label="Re-read wish ${n}">
-        ${svg(w.icon)}<span class="cav-n">nº ${n}</span>
+<span class="sculpt" aria-hidden="true"></span>
       </button>
       <button class="door" type="button" aria-label="Door ${n}: unwrap wish">
-        <span class="rb v"></span><span class="rb h"></span>
-        <svg class="bow" viewBox="0 0 60 36" aria-hidden="true"><path d="M30 24C20 34 4 34 3 22 2 10 18 6 30 20 42 6 58 10 57 22 56 34 40 34 30 24Z" opacity=".95"/><circle cx="30" cy="22" r="5" fill="currentColor"/></svg>
-        <span class="seal"><b>${n}</b></span>
+        <span class="face"><i class="rb v"></i><i class="rb h"></i><span class="seal"><b>${n}</b></span></span><span class="back"></span><span class="edge"></span>
       </button>`;
     if ((n - 1) % 5 === 0) { rowEl = document.createElement('div'); rowEl.className = 'row'; rowEl.style.setProperty('--ra', (5 / (1.18 * L.h)).toFixed(3)); grid.appendChild(rowEl); }
     rowEl.appendChild(li);
@@ -112,23 +104,31 @@
   function sync() {
     grid.querySelectorAll('.slot').forEach((li) => {
       const on = opened.has(+li.dataset.n);
+      const was = li.classList.contains('open');
       li.classList.toggle('open', on);
       li.classList.remove('wrapping');
       const door = li.querySelector('.door'), cav = li.querySelector('.cavity'), nd = nextDoor(), n = +li.dataset.n;
       li.classList.toggle('locked', !on && n !== nd); li.classList.toggle('next', !on && n === nd);
+      if (was && !on) SCENE.slam(li, n === nd ? -16 : 0);
+      if (on || n === nd) li.querySelector('.sculpt').style.setProperty('--i', `url(img/icon-${n}.webp)`);
       door.setAttribute('aria-label', on ? `Door ${n}` : (n === nd ? `Door ${n}: unwrap wish` : `Door ${n}: locked until door ${n - 1} is open`));
       door.setAttribute('aria-disabled', !on && n !== nd);
       door.tabIndex = (!on && n === nd) ? 0 : -1; door.setAttribute('aria-hidden', on);   // one closed tab stop: the door whose turn it is
       cav.tabIndex = on ? 0 : -1;
     });
     const c = opened.size; $('#reset').hidden = !c;
-    window.dispatchEvent(new Event('doors:sync'));
+    if (c < 25) idle(() => SCENE.sheet(nextDoor()));           // the next object is ready before its door opens
     $('#barFill').style.width = (c / 25 * 100) + '%';
     $('#bar').setAttribute('aria-valuenow', c); $('#bar').setAttribute('aria-valuetext', `${c} of 25 doors unwrapped`);
     $('#progressTxt').textContent = c === 25 ? 'Every door unwrapped. Merry Christmas and good UX to all.'
       : `${c} of 25 doors unwrapped. Next up: door ${nextDoor()}.`;
   }
   sync();
+  // hover or focus on an open door turns its object
+  const spin = new Map([...grid.querySelectorAll('.slot')].map((li) => [li, SCENE.spinner(li)])); let turning = null;
+  const turn = (li) => { if (li === turning) return; if (turning) spin.get(turning)(false); turning = li; if (li) spin.get(li)(true); };
+  grid.addEventListener('pointerover', (e) => turn(e.target.closest('.slot'))); grid.addEventListener('pointerleave', () => turn(null));
+  grid.addEventListener('focusin', (e) => e.target.matches(':focus-visible') && turn(e.target.closest('.slot'))); grid.addEventListener('focusout', () => turn(null));
 
   // ---- sparkles
   function sparkle(x, y, count = 16, spread = 110, big = false) {
@@ -150,19 +150,19 @@
     const li = slot(n);
     clearTimeout(showT);
     if (opened.has(n)) { chimeFor(n); show(n, true); return; }
-    if (n !== nextDoor()) { toast(`Not yet. Open door ${nextDoor()} first.`, 'warn'); return; }
+    if (n !== nextDoor()) { toast("You can't open this door yet!", 'warn', `You must open doors in order. Open door ${nextDoor()} first.`); return; }
     chimeFor(n);
     li.classList.add('wrapping');
     const r = li.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    setTimeout(() => { sparkle(cx, cy, n === 25 ? 34 : 14, n === 25 ? 220 : 110, n === 25); }, reduce ? 0 : 260);
+    setTimeout(() => { sparkle(cx, cy, n === 25 ? 34 : 14, n === 25 ? 220 : 110, n === 25); }, reduce ? 0 : 160);
     setTimeout(() => {
       const hadFocus = document.activeElement === li.querySelector('.door');
       opened.add(n); store.set(KEY, [...opened]); sync();
       // keep keyboard users in the flow: the door they pressed is now open, so move focus to the next one
       if (hadFocus) { const nx = nextDoor() <= 25 ? slot(nextDoor()).querySelector('.door') : li.querySelector('.cavity'); nx && nx.focus({ preventScroll: true }); }
-    }, reduce ? 0 : 380);
-    showT = setTimeout(() => show(n), reduce ? 0 : 650);
+    }, reduce ? 0 : 240);
+    showT = setTimeout(() => show(n), reduce ? 0 : 420);
   }
 
   const text = { track: $('#giftTrack'), wish: $('#giftWish'), note: $('#giftNote'), box: $('#giftText') };
@@ -173,7 +173,6 @@
     text.wish.textContent = 'Pick a door.';
     $('#giftLearn').hidden = true;
     text.note.textContent = 'Open them one at a time, in order, as many as you like. Every door hides a wish from the UX community, and the design principle behind it.';
-    $('#giftIcon').innerHTML = '';
   }
 
   // the panel only sticks while it fits the viewport; otherwise it scrolls with the page so every button stays reachable
@@ -213,13 +212,12 @@
   // mark the open door whose wish is on the card
   const mark = () => grid.querySelectorAll('.slot').forEach((li) => { const me = +li.dataset.n === current; li.classList.toggle('current', me); const c = li.querySelector('.cavity'); if (me) c.setAttribute('aria-current', 'true'); else c.removeAttribute('aria-current'); });
   function show(n, again = false) {
-    const w = W[n - 1]; current = n; mark(); window.dispatchEvent(new Event('doors:sync'));
+    const w = W[n - 1]; current = n; mark();
     card.classList.toggle('again', again);
     card.classList.remove('idle');
     card.classList.toggle('final', n === 25);
     const [cat, tip] = window.PRACTICE[n];
     text.track.innerHTML = `✦ Door <span>${n}</span> · <span>${cat}</span>`;
-    $('#giftIcon').innerHTML = svg(w.icon);
     text.wish.innerHTML = w.finally ? `${w.wish}<em>${w.finally}</em>` : w.wish;
     text.note.textContent = w.note;
     const L = (window.LEARN || {})[n] || {};
@@ -227,7 +225,7 @@
     $('#giftLearn').hidden = !L.rule;
     $("#prev").disabled = n === 1; $('#next').disabled = n === 25;
     text.box.classList.remove('in'); void text.box.offsetWidth; text.box.classList.add('in');
-    if (stage3d) stage3d.play(n === 25 ? 'gold' : (slot(n).matches(':nth-child(odd)') ? 'burgundy' : 'ivory'), w.icon, n === 25);
+    stage3d.play(n === 25 ? 'gold' : (n % 2 ? 'burgundy' : 'ivory'), n, n === 25);
     // when the panel sits above the doors (small screens) bring it into view
     const r = card.getBoundingClientRect();
     fit(); fitText();
@@ -251,11 +249,11 @@
 
   // ---- share
   let toastT;
-  const toast = (m, kind) => {
+  const toast = (m, kind, more) => {
     const t = $('#toast'); t.textContent = '';
     if (kind === 'warn') { const i = document.createElement('span'); i.className = 'toast-ico'; i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'; t.appendChild(i); }
-    t.appendChild(document.createTextNode(m)); t.classList.toggle('warn', kind === 'warn'); t.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), kind === 'warn' ? 2600 : 2200);
+    if (more) { const d = document.createElement('span'); d.append(Object.assign(document.createElement('b'), { textContent: m }), ' ', Object.assign(document.createElement('small'), { textContent: more })); t.appendChild(d); } else t.appendChild(document.createTextNode(m)); t.classList.toggle('warn', kind === 'warn'); t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), more ? 4200 : 2200);
   };
   // the whole calendar is shared, always with its public address (so the preview image shows up)
   const box = $('#shareBox'), URL_ = 'https://rutecotrim.github.io/good-ux-advent/', LINE = 'All I want for Christmas is… Good UX. An interactive advent calendar with 25 doors and 25 little lessons.';
@@ -281,7 +279,7 @@
   };
 
   // ---- extras
-  $('#reset').onclick = () => { closeSound(); opened.clear(); store.set(KEY, []); sync(); setIdle(); stage3d && stage3d.idle(); toast('All the little doors are closed.'); };
+  $('#reset').onclick = () => { setTimeout(closeSound, reduce ? 0 : 480); opened.clear(); store.set(KEY, []); sync(); setIdle(); stage3d.idle(); toast('All the little doors are closed.'); };
   const sb = $('#sound');
   // ---- theme: default or high contrast (also follows the OS "more contrast" setting on first visit)
   const THEME_KEY = 'goodux-theme';
@@ -291,7 +289,6 @@
   const paintTheme = () => {
     document.documentElement.dataset.theme = theme;
     tb.setAttribute('aria-pressed', theme === 'hc'); tb.querySelector('.sound-st').textContent = theme === 'hc' ? 'On' : 'Off'; tb.title = 'High contrast: ' + (theme === 'hc' ? 'on' : 'off');
-    window.dispatchEvent(new Event('theme:change'));
   };
   tb.onclick = () => { theme = theme === 'hc' ? 'default' : 'hc'; store.set(THEME_KEY, theme); paintTheme(); toast(theme === 'hc' ? 'High contrast theme on.' : 'Default theme on.'); };
   const paintSound = () => { sb.setAttribute('aria-pressed', soundOn); sb.querySelector('.sound-st').textContent = soundOn ? 'On' : 'Off'; sb.title = 'Sound: ' + (soundOn ? 'on' : 'off'); };
