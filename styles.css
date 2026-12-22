@@ -231,7 +231,8 @@ footer{text-align:center;padding:56px 20px 64px}
 /* ---------- festive decoration (the decoration itself is real 3D, see hero3d.js) ---------- */
 .hero{padding-top:170px}
 .cabinet::before,.cabinet::after{content:none}
-.foot-orn{display:block;width:min(320px,70%);height:auto;margin:0 auto 18px}
+.foot-orn{display:block;width:min(320px,70%);height:auto;margin:-6px auto 24px}
+.end{height:56px}
 @media (prefers-reduced-motion:reduce){.bauble,.bulb{animation:none}}
 /* ---------- 3D hanging baubles ---------- */
 #hero3d{position:absolute;top:0;left:0;width:100%;height:420px;pointer-events:none;z-index:5}
