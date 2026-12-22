@@ -24,11 +24,10 @@
     .then(async (m) => { const st = m.createGiftStage(stageCanvas, { reduce }); await st.ready(); stage3d = st; card.classList.add('has3d'); stage3d.idle(); if (current) show(current, true); })
     .catch(() => { stage3d = null; });
   const loadCabinet = () => import('./cabinet3d.js').then((m) => m.startCabinet({ cabinet: $('.cabinet'), grid, icons: W.map((x) => x.icon), reduce })).catch(() => {});
-  const loadHero = () => import('./hero3d.js').then((m) => m.startHero($('#hero3d'), { reduce })).catch(() => {});
   const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
-  // one thing at a time, most important first: the calendar, then the gift on the card, then the garland, then the sound
+  // one thing at a time, most important first: the calendar, then the gift on the card, then the sound
   const later = (fn) => () => new Promise((done) => idle(() => Promise.resolve(fn()).then(done, done)));
-  loadCabinet().then(() => new Promise((r) => setTimeout(r, 450))).then(later(load3d)).then(later(loadHero)).then(() => idle(() => loadTone().then(() => setTimeout(prep, 300))));
+  loadCabinet().then(() => new Promise((r) => setTimeout(r, 450))).then(later(load3d)).then(() => idle(() => loadTone().then(() => setTimeout(prep, 300))));
 
   // ---- sound: Tone.js (vendored, MIT), loaded lazily. Original pentatonic phrases, no melody borrowed from anywhere.
   // Glass: bright FM "crystal" notes with a long reverb tail. Choir: a slow-swelling pad of stacked open fifths.
@@ -57,12 +56,14 @@
     // wake every voice once, silently, so the first real note does not compile anything
     glass.triggerAttackRelease('C6', .01, T.now(), 0); choir.triggerAttackRelease('C4', .01, T.now(), 0);
     thud.triggerAttackRelease('G2', .01, T.now(), 0);
-    return (fx = { T, glass, choir, thud });
+    nap(); return (fx = { T, glass, choir, thud });
   })()));
+  // the sound engine sleeps between sounds: left running, it keeps the processor busy even in silence
+  let napT; const nap = () => { clearTimeout(napT); napT = setTimeout(() => fx && fx.T.getContext().rawContext.suspend(), 9000); };
   async function sound() {
     const s = await prep(); if (!s) return null;
     if (s.T.context.state !== 'running') s.T.start();          // resumes on the user's click; does not block the note
-    return s;
+    nap(); return s;
   }
   async function glassNote(note, delay = 0, vel = .7) {
     if (!soundOn) return; const s = await sound(); if (!s) return;
@@ -290,22 +291,14 @@
   paintSound(); paintTheme();
   sb.onclick = () => { soundOn = !soundOn; store.set(SKEY, soundOn); paintSound(); if (soundOn) { glassNote('G6'); swell('C3'); } };
 
-  // ---- drifting gold dust
-  const cv = $('#dust'), cx = cv.getContext('2d');
-  if (!reduce) {
-    let w, h, ps = [];
-    const fit = () => { w = cv.width = innerWidth; h = cv.height = innerHeight; };
-    fit(); addEventListener('resize', fit);
-    for (let i = 0; i < 46; i++) ps.push({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.8, v: .08 + Math.random() * .22, p: Math.random() * 6 });
-    (function tick(t) {
-      cx.clearRect(0, 0, w, h);
-      ps.forEach((p) => {
-        p.y += p.v / 400; if (p.y > 1.02) { p.y = -.02; p.x = Math.random(); }
-        const x = (p.x + Math.sin(t / 2600 + p.p) * .012) * w, y = p.y * h;
-        cx.globalAlpha = .25 + .45 * Math.abs(Math.sin(t / 1200 + p.p));
-        cx.fillStyle = '#f1dba4'; cx.beginPath(); cx.arc(x, y, p.r, 0, 6.3); cx.fill();
-      });
-      requestAnimationFrame(tick);
-    })(0);
-  }
+  // ---- gold dust in the background: painted once, so a page at rest costs nothing
+  const cv = $('#dust'), cx = cv.getContext('2d'), specks = Array.from({ length: 46 }, () => [Math.random(), Math.random(), .6 + Math.random() * 1.8, .25 + Math.random() * .45]);
+  const paintDust = () => {
+    const w = cv.width = innerWidth, h = cv.height = innerHeight; cx.fillStyle = '#f1dba4';
+    // fewer on small screens, and none behind the middle column where they would look like stray marks in the text
+    specks.slice(0, w < 700 ? 14 : 46).forEach(([x, y, r, o]) => {
+      if (w < 700) x = x < .5 ? x * .1 : 1 - (1 - x) * .1; else if (Math.abs(x - .5) < .3) x = x < .5 ? x * .4 : 1 - (1 - x) * .4;
+      cx.globalAlpha = o; cx.beginPath(); cx.arc(x * w, y * h, r, 0, 6.3); cx.fill(); });
+  };
+  paintDust(); addEventListener('resize', paintDust);
 })();

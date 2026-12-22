@@ -37,6 +37,15 @@ function medallion(n, wine, hc) {
   g.fillStyle = wine ? '#f8f1e4' : '#5e1429'; g.font = 'italic 600 60px "Bodoni Moda", Georgia, serif'; inkCentered(g, String(n), 80, 80);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
+function merge(geos) {                                    // several still parts drawn as one
+  const out = new THREE.BufferGeometry(), list = geos.map((g) => g.index ? g.toNonIndexed() : g);
+  for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2]]) {
+    const a = new Float32Array(list.reduce((s, g) => s + g.attributes[k].array.length, 0)); let o = 0;
+    for (const g of list) { a.set(g.attributes[k].array, o); o += g.attributes[k].array.length; }
+    out.setAttribute(k, new THREE.BufferAttribute(a, n));
+  }
+  geos.forEach((g) => g.dispose()); return out;
+}
 function dustTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
   const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(.5, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)');
@@ -50,9 +59,9 @@ function glowTexture() {
 
 export async function startCabinet({ cabinet, grid, icons, reduce = false }) {
   const canvas = document.createElement('canvas'); canvas.className = 'cab3d'; canvas.setAttribute('aria-hidden', 'true'); cabinet.insertBefore(canvas, cabinet.firstChild);
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });   // the picture is kept, so only the door that moves is redrawn
   renderer.debug.checkShaderErrors = false;                 // checking forces the browser to wait for every shader
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  const DPR = Math.min(devicePixelRatio || 1, 2); renderer.setPixelRatio(DPR);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .9; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5;
@@ -72,6 +81,7 @@ export async function startCabinet({ cabinet, grid, icons, reduce = false }) {
   const wineMat = new THREE.MeshStandardMaterial({ map: woodWine, roughness: .85 }), ivoryMat = new THREE.MeshStandardMaterial({ map: woodIvory, roughness: .85 });
   let discs = {};                                            // medallion faces are painted once and reused when the layout is rebuilt
   const disc3d = (n, wine) => discs[n + (hc() ? 'h' : '')] ||= new THREE.MeshStandardMaterial({ map: medallion(n, wine, hc()), roughness: .4 });
+  let all = true, coarse = false, slow = 0;                    // all: redraw everything; coarse: a slow machine is moving many doors
   let items = [], W = 0, H = 0, raf = 0, hover = 0;
   const dispose = () => { items.forEach((it) => { scene.remove(it.root); it.root.traverse((o) => o.geometry && o.geometry.dispose()); }); items = []; };
 
@@ -110,20 +120,19 @@ export async function startCabinet({ cabinet, grid, icons, reduce = false }) {
         ? new THREE.MeshStandardMaterial({ color: 0xe6c987, metalness: .55, roughness: .3 })
         : hc() ? new THREE.MeshStandardMaterial({ color: (odd && !grand) ? 0x000000 : 0xffffff, roughness: .6 })
         : (wine ? wineMat : ivoryMat);
-      const panel = new THREE.Mesh(new RoundedBoxGeometry(w - 2, h - 2, 12, 4, 3), face); panel.position.z = 6; panel.castShadow = panel.receiveShadow = true; door.add(panel);
+      const panel = new THREE.Mesh(new RoundedBoxGeometry(w - 2, h - 2, 12, 2, 3), face); panel.position.z = 6; panel.castShadow = panel.receiveShadow = true; door.add(panel);
       const rib = hc() ? (grand ? hcBlack : hcYellow) : (grand ? satinWine : (wine ? satinGold : satinWine)), rw = u * .12;
       // four ribbon arms that stop under the medallion rim (running them beneath the disc let their edges bleed through as hairlines)
       const cut = u * .208;
-      for (const [len, x, y, up] of [[h / 2 - 1 - cut, 0, 1, 1], [h / 2 - 1 - cut, 0, -1, 1], [w / 2 - 1 - cut, 1, 0, 0], [w / 2 - 1 - cut, -1, 0, 0]]) {
-        const arm = new THREE.Mesh(new RoundedBoxGeometry(up ? rw : len, up ? len : rw, 14, 3, 2), rib);
-        arm.position.set(x * (cut + len / 2), y * (cut + len / 2), 6.4); arm.castShadow = true; door.add(arm);
-      }
+      const arms = new THREE.Mesh(merge([[h / 2 - 1 - cut, 0, 1, 1], [h / 2 - 1 - cut, 0, -1, 1], [w / 2 - 1 - cut, 1, 0, 0], [w / 2 - 1 - cut, -1, 0, 0]].map(([len, x, y, up]) =>
+        new RoundedBoxGeometry(up ? rw : len, up ? len : rw, 14, 2, 2).translate(x * (cut + len / 2), y * (cut + len / 2), 6.4))), rib);
+      arms.castShadow = true; door.add(arms);
       const med = new THREE.Mesh(new THREE.CylinderGeometry(u * .22, u * .22, 7, 48), hc() ? hcYellow : satinGold); med.rotation.x = Math.PI / 2; med.position.z = 15; med.castShadow = true; door.add(med);
       const disc = new THREE.Mesh(new THREE.CircleGeometry(u * .2, 48), disc3d(n, wine || grand)); disc.position.z = 19.4; door.add(disc);
       Object.assign(root.userData, { hinge, lamp, holder });
-      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, sculpt, angle: 0, target: 0, w });
+      scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, sculpt, angle: 0, target: 0, w: 0, x0, y0, bw: w, bh: h });
     });
-    sync(true);
+    all = true; sync(true);
   }
 
   // resting angle: open doors stand square to the calendar so they never hide a neighbour; the door whose turn it is waits ajar, light spilling out
@@ -134,15 +143,17 @@ export async function startCabinet({ cabinet, grid, icons, reduce = false }) {
       const open = it.li.classList.contains('open');
       it.locked = it.li.classList.contains('locked'); it.ready = it.li.classList.contains('next'); it.current = it.li.classList.contains('current'); if (it.locked) it.hover = false;
       it.open = open; it.target = rest(it); if (open || it.ready) it.sculpt(it);
-      if (snap || reduce) it.angle = it.target;
+      const state = [open, it.ready, it.current].join(); if (state !== it.state) { it.state = state; it.dirty = true; }
+      if (snap || reduce) { if (it.angle !== it.target) it.dirty = true; it.angle = it.target; }
     });
     kick();
   }
   function frame() {
-    raf = 0; let moving = false;
+    raf = 0; let any = false;
     const nowT = performance.now() / 1000, dt = Math.min(.05, nowT - (frame.t || nowT)); frame.t = nowT;
     for (const it of items) {
       if (it.dummy) continue;
+      let moving = false; const was = it.angle;
       const tgt = rest(it);
       it.target = tgt; const d = tgt - it.angle;
       if (Math.abs(d) > .002) { it.angle += d * (reduce ? 1 : 1 - Math.exp(-6.6 * dt)); moving = true; } else it.angle = tgt;
@@ -159,15 +170,40 @@ export async function startCabinet({ cabinet, grid, icons, reduce = false }) {
       // hovering an open door spins the sculpture; it eases to a stop when the pointer leaves
       it.w = (it.w || 0) + (((it.spin && !reduce) ? 2.4 : 0) - (it.w || 0)) * .08;
       if (it.ico && Math.abs(it.w) > .02) { it.ico.rotation.y += it.w / 60; moving = true; }
+      if (moving || was !== it.angle) it.dirty = true; any = any || moving;
     }
     for (let i = puffs.length - 1; i >= 0; i--) {
       const p = puffs[i]; p.t += dt; const u = p.t / p.life;
-      if (u >= 1) { scene.remove(p.s); p.s.material.dispose(); puffs.splice(i, 1); continue; }
+      if (u >= 1) { scene.remove(p.s); p.s.material.dispose(); p.it.dirty = p.it.dusty = true; puffs.splice(i, 1); continue; }
       p.s.position.x += p.vx * dt; p.s.position.y += p.vy * dt; p.vx *= .97; p.vy *= .97;
-      p.s.scale.setScalar(p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - u, 2))); p.s.material.opacity = p.a * (1 - u) * (1 - u); moving = true;
+      p.s.scale.setScalar(p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - u, 2))); p.s.material.opacity = p.a * (1 - u) * (1 - u); any = true; p.it.dirty = p.it.dusty = true;
     }
-    renderer.render(scene, cam);
-    if (moving) raf = requestAnimationFrame(frame);
+    paint(any, dt);
+    if (any) raf = requestAnimationFrame(frame);
+  }
+  // draw only the part of the calendar that changed: the moving doors plus room for their swing, shadow and dust
+  function paint(any, dt) {
+    let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+    for (const it of items) {
+      if (!it.dirty) continue;
+      const m = it.bw * (it.dusty ? .8 : .45); it.dirty = it.dusty = false;
+      x1 = Math.min(x1, it.x0 - m); y1 = Math.min(y1, it.y0 - m); x2 = Math.max(x2, it.x0 + it.bw + m); y2 = Math.max(y2, it.y0 + it.bh + m);
+    }
+    if (!all && x1 > x2) return;
+    x1 = Math.max(0, Math.floor(x1)); y1 = Math.max(0, Math.floor(y1)); x2 = Math.min(W, Math.ceil(x2)); y2 = Math.min(H, Math.ceil(y2));
+    const big = all || (x2 - x1) * (y2 - y1) > W * H * .6;
+    // many doors at once on a slow machine: fewer pixels while they move, full sharpness as soon as they rest
+    slow = big && any && dt > .034 ? slow + 1 : 0;
+    const want = any && (coarse || slow > 2);
+    if (want !== coarse) { coarse = want; renderer.setPixelRatio(coarse ? .75 : DPR); all = true; }
+    if (all || big) { all = false; renderer.setScissorTest(false); renderer.render(scene, cam); return; }
+    const hidden = [];
+    for (const it of items) {
+      if (it.dummy) continue; const m = it.bw * .45;
+      if (it.x0 + it.bw + m < x1 || it.x0 - m > x2 || it.y0 + it.bh + m < y1 || it.y0 - m > y2) { it.root.visible = false; hidden.push(it); }
+    }
+    renderer.setScissorTest(true); renderer.setScissor(x1, H - y2, x2 - x1, y2 - y1); renderer.render(scene, cam);
+    hidden.forEach((it) => { it.root.visible = true; });
   }
   const puffs = [], dustTex = dustTexture();
   function impact(it) {                                       // dust kicked up along the free edge of the door as it meets the frame
@@ -176,7 +212,7 @@ export async function startCabinet({ cabinet, grid, icons, reduce = false }) {
     for (let i = 0; i < 12; i++) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: hc() ? 0xffffff : 0xe8d9bd, transparent: true, opacity: 0, depthWrite: false }));
       s.position.set(x0 + w - 3, -(y0 + h * (.08 + Math.random() * .84)), 24); scene.add(s);
-      puffs.push({ s, t: 0, life: .55 + Math.random() * .4, vx: 18 + Math.random() * 45, vy: 8 + Math.random() * 26, r0: 8 + Math.random() * 6, r1: 30 + Math.random() * 26, a: .5 + Math.random() * .2 });
+      puffs.push({ s, it, t: 0, life: .55 + Math.random() * .4, vx: 18 + Math.random() * 45, vy: 8 + Math.random() * 26, r0: 8 + Math.random() * 6, r1: 30 + Math.random() * 26, a: .5 + Math.random() * .2 });
     }
     kick();
   }
