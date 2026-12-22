@@ -272,5 +272,8 @@ footer{text-align:center;padding:56px 20px 64px}
 .gift.has3d.final .medal{animation:rise 1.1s 1.15s var(--ease) both,throb 3s 2.4s ease-in-out infinite}
 @media (max-width:560px){.gift.has3d .stage{height:240px}}
 
+/* ---------- 3D hanging baubles ---------- */
+#hero3d{position:absolute;top:0;left:0;width:100%;height:clamp(460px,52vw,640px);pointer-events:none;z-index:1}
+@media (max-width:560px){#hero3d{height:420px}}
 /* door 24: the 3D star replaces the flat medal */
 .gift.has3d.final .medal{display:none}
