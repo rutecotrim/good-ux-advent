@@ -440,3 +440,5 @@ html[data-theme="hc"] .gift .stage{filter:none}
 .learn-s{display:block;margin:0 0 16px;line-height:1.4}
 .learn-b{margin-top:0;line-height:1.65}
 .learn-s{text-wrap:balance}
+.learn-k{display:flex;align-items:center;gap:10px}
+.learn-k .bulb{flex:none}
