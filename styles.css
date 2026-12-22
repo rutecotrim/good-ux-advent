@@ -505,3 +505,25 @@ html[data-theme="hc"] .try-k{color:var(--hc-y)!important}html[data-theme="hc"] .
 /* the stage keeps its height while the 3D gift loads, so nothing on the card jumps */
 .gift:not(.has3d) .stage{height:236px;margin:4px auto 0;display:grid;place-items:center}
 .medal:empty{visibility:hidden}
+
+/* ============ share popup ============ */
+.gift.idle .gift-nav{display:grid}.gift.idle .gift-nav .nav{display:none}
+.share-box{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:0;border-radius:10px;padding:34px 30px 28px;background:linear-gradient(170deg,#fffaf0,var(--ivory) 50%,var(--ivory-2));color:var(--wine-800);text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.6)}
+.share-box::backdrop{background:rgba(28,4,12,.72)}
+.share-box[open]{animation:textIn .3s var(--ease)}
+.share-box h2{font-family:var(--serif);font-weight:500;font-size:28px;line-height:1.2;padding:0 30px}
+.share-box h2,.share-box p{text-wrap:balance}
+.share-box p{font-size:16px;line-height:1.5;color:#5c3a40;margin-top:8px}
+.share-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.share-to{display:flex;align-items:center;gap:12px;min-height:58px;padding:12px 16px;border:1.5px solid var(--wine-700);border-radius:10px;color:var(--wine-700);font-size:17px;font-weight:500;text-decoration:none;text-align:left;transition:background .2s,color .2s}
+.share-to:hover{background:var(--wine-800);color:var(--gold-hi)}
+.share-to svg{flex:none}
+.share-x{position:absolute;top:12px;right:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--wine-700)}
+.share-x:hover{background:rgba(94,20,41,.1)}
+.share-box :focus-visible{outline:3px solid #5e1429;outline-offset:3px}
+.share-msg:empty{display:none}.share-box .share-msg{margin-top:18px;font-weight:500;color:var(--wine-700)}
+@media (max-width:380px){.share-list{grid-template-columns:1fr}.share-box{padding:30px 20px 22px}}
+html[data-theme="hc"] .share-box{background:#000;border:3px solid #fff}
+html[data-theme="hc"] .share-box h2,html[data-theme="hc"] .share-box p,html[data-theme="hc"] .share-to,html[data-theme="hc"] .share-x{color:#fff;border-color:#fff}
+html[data-theme="hc"] .share-to:hover{background:#fff;color:#000}
+html[data-theme="hc"] .share-box :focus-visible{outline:4px solid var(--hc-y)}
