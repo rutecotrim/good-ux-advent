@@ -1,7 +1,7 @@
 (() => {
   const W = window.WISHES, ORDER = window.ORDER;
   const $ = (s) => document.querySelector(s);
-  const grid = $('#grid'), dlg = $('#gift'), card = $('#giftCard');
+  const grid = $('#grid'), card = $('#giftCard');
   const KEY = 'good-ux-advent:v1', SKEY = 'good-ux-advent:sound';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const svg = (inner) => `<svg viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
@@ -19,7 +19,7 @@
   let stage3d = null;
   const stageCanvas = $('#giftCanvas');
   const load3d = () => import('./gift3d.js')
-    .then((m) => { stage3d = m.createGiftStage(stageCanvas, { reduce }); })
+    .then((m) => { stage3d = m.createGiftStage(stageCanvas, { reduce }); card.classList.add('has3d'); stage3d.idle(); if (current) show(current, true); })
     .catch(() => { stage3d = null; });
   const loadHero = () => import('./hero3d.js').then((m) => m.startHero($('#hero3d'), { reduce })).catch(() => {});
   const idle = (fn) => window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 600);
@@ -97,64 +97,66 @@
     }
   }
 
-  // ---- open flow: untie the ribbon -> door swings -> card unfolds
+  // ---- open flow: untie the ribbon -> door swings -> the wish unwraps in the page (no overlay)
+  let showT;
   function unwrap(n) {
     const li = slot(n);
-    if (opened.has(n)) { show(n); return; }
+    clearTimeout(showT);
+    if (opened.has(n)) { chimeFor(n); show(n); return; }
     chimeFor(n);
     li.classList.add('wrapping');
     const r = li.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     setTimeout(() => { sparkle(cx, cy, n === 24 ? 34 : 14, n === 24 ? 220 : 110, n === 24); }, reduce ? 0 : 260);
-    setTimeout(() => {
-      opened.add(n); store.set(KEY, [...opened]); sync();
-    }, reduce ? 0 : 380);
-    setTimeout(() => show(n), reduce ? 0 : 1050);
+    setTimeout(() => { opened.add(n); store.set(KEY, [...opened]); sync(); }, reduce ? 0 : 380);
+    showT = setTimeout(() => show(n), reduce ? 0 : 650);
+  }
+
+  const text = { track: $('#giftTrack'), wish: $('#giftWish'), note: $('#giftNote'), box: $('#giftText') };
+  function setIdle() {
+    current = null;
+    card.classList.add('idle'); card.classList.remove('final');
+    text.track.innerHTML = '♪ Your wishlist <span>· 24 tracks</span>';
+    text.wish.textContent = 'Pick a door.';
+    text.note.textContent = 'Open them in any order, as many as you like. Every door hides one wish from the UX community.';
+    $('#giftIcon').innerHTML = '';
+    $('#share').hidden = true;
   }
 
   function show(n) {
     const w = W[n - 1]; current = n;
+    card.classList.remove('idle');
     card.classList.toggle('final', n === 24);
-    $('#giftTrack').innerHTML = `♪ Track <span>${String(n).padStart(2, '0')}</span> / 24`;
+    text.track.innerHTML = `♪ Track <span>${String(n).padStart(2, '0')}</span> / 24`;
     $('#giftIcon').innerHTML = svg(w.icon);
-    $('#giftWish').innerHTML = n === 24 ? `${w.wish}<em>${w.finally}</em>` : w.wish;
-    $('#giftNote').textContent = w.note;
+    text.wish.innerHTML = n === 24 ? `${w.wish}<em>${w.finally}</em>` : w.wish;
+    text.note.textContent = w.note;
+    $('#share').hidden = false;
     $('#prev').disabled = n === 1; $('#next').disabled = n === 24;
-    // restart the entrance animation
-    card.style.animation = 'none'; void card.offsetWidth; card.style.animation = '';
-    card.classList.remove('has3d'); void card.offsetWidth;
-    if (stage3d) {
-      card.classList.add('has3d');
-      stage3d.play(n === 24 ? 'gold' : (slot(n).matches(':nth-child(odd)') ? 'burgundy' : 'ivory'));
-    }
-    if (!dlg.open) dlg.showModal();
-    if (n === 24) {
-      setTimeout(() => { const r = card.getBoundingClientRect();
-        sparkle(r.left + r.width / 2, r.top + 90, 40, 300, true); }, 350);
-    }
+    text.box.classList.remove('in'); void text.box.offsetWidth; text.box.classList.add('in');
+    if (stage3d) stage3d.play(n === 24 ? 'gold' : (slot(n).matches(':nth-child(odd)') ? 'burgundy' : 'ivory'), w.icon, n === 24);
+    // when the panel sits above the doors (small screens) bring it into view
+    const r = card.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    if (n === 24) setTimeout(() => { const b = card.getBoundingClientRect();
+      sparkle(b.left + b.width / 2, b.top + 150, 40, 300, true); }, 600);
   }
-  const go = (d) => {
-    const n = current + d; if (n < 1 || n > 24) return;
-    if (opened.has(n)) { chimeFor(n); show(n); }
-    else { dlg.close(); setTimeout(() => unwrap(n), 120); }
-  };
+  setIdle();
 
+  // doors open in any order; prev/next just browse (and unwrap whatever door they land on)
+  const go = (d) => { const n = current + d; if (n >= 1 && n <= 24) unwrap(n); };
   grid.addEventListener('click', (e) => {
     const li = e.target.closest('.slot'); if (!li) return;
     if (e.target.closest('.door') || e.target.closest('.cavity')) unwrap(+li.dataset.n);
   });
-  $('#close').onclick = () => dlg.close();
-  dlg.addEventListener('click', (e) => { if (!card.contains(e.target)) dlg.close(); });
-  dlg.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1);
-  });
-  dlg.addEventListener('close', () => {
-    stage3d && stage3d.stop();
-    const li = current && slot(current);
-    if (li) (li.classList.contains('open') ? li.querySelector('.cavity') : li.querySelector('.door')).focus({ preventScroll: true });
-  });
   $('#prev').onclick = () => go(-1);
   $('#next').onclick = () => go(1);
+  $('#surprise').onclick = () => {
+    const closed = []; for (let n = 1; n <= 24; n++) if (!opened.has(n)) closed.push(n);
+    const pool = closed.length ? closed : W.map((w) => w.n);
+    unwrap(pool[Math.floor(Math.random() * pool.length)]);
+  };
+  $('#back').onclick = () => $('.cabinet').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 
   // ---- share
   const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
@@ -171,7 +173,7 @@
   };
 
   // ---- extras
-  $('#reset').onclick = () => { opened.clear(); store.set(KEY, []); sync(); toast('All doors rewrapped.'); };
+  $('#reset').onclick = () => { opened.clear(); store.set(KEY, []); sync(); setIdle(); stage3d && stage3d.idle(); toast('All doors rewrapped.'); };
   const sb = $('#sound');
   const paintSound = () => { sb.setAttribute('aria-pressed', soundOn); sb.querySelector('.sound-txt').textContent = soundOn ? 'Sound on' : 'Sound off'; };
   paintSound();

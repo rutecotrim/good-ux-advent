@@ -57,6 +57,7 @@
 </header>
 
 <main>
+  <div class="layout">
   <section class="cabinet" aria-labelledby="cal-title">
     <h2 id="cal-title" class="sr-only">The advent calendar: 24 doors, 24 wishes</h2>
     <svg class="lights" viewBox="0 0 1060 44" aria-hidden="true" focusable="false">
@@ -77,6 +78,31 @@
     <svg class="holly h-br" viewBox="-4 6 112 84" aria-hidden="true" focusable="false"><use href="#hollySprig"/></svg>
     <ol class="grid" id="grid"></ol>
   </section>
+
+  <aside class="reveal" id="reveal" aria-label="Your wish">
+    <article class="gift idle" id="giftCard">
+      <p class="track" id="giftTrack"></p>
+      <div class="stage" id="giftStage" aria-hidden="true">
+        <div class="medal" id="giftIcon"></div>
+        <canvas id="giftCanvas"></canvas>
+      </div>
+      <div class="gift-text" id="giftText" aria-live="polite">
+        <p class="lead" id="giftLead">All I want for Christmas is…</p>
+        <h3 class="wish" id="giftWish"></h3>
+        <p class="note" id="giftNote"></p>
+      </div>
+      <footer class="gift-nav">
+        <button type="button" class="nav" id="prev" aria-label="Previous wish"><span aria-hidden="true">←</span> <span class="nav-t">Prev</span></button>
+        <button type="button" class="share" id="share">Share this wish</button>
+        <button type="button" class="nav" id="next" aria-label="Next wish"><span class="nav-t">Next</span> <span aria-hidden="true">→</span></button>
+      </footer>
+      <div class="gift-extra">
+        <button type="button" class="ghost" id="surprise">Surprise me</button>
+        <button type="button" class="ghost back" id="back">↑ Back to the doors</button>
+      </div>
+    </article>
+  </aside>
+  </div>
 
   <section class="progress" aria-live="polite">
     <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
@@ -112,26 +138,7 @@
   <p class="foot-small">Made with ribbon, patience and a lot of unnecessary pop-ups we chose not to include.</p>
 </footer>
 
-<dialog id="gift" class="gift-dialog" aria-labelledby="giftWish">
-  <article class="gift" id="giftCard">
-    <button class="close" type="button" id="close" aria-label="Close wish">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
-    </button>
-    <p class="track" id="giftTrack"></p>
-    <div class="stage" id="giftStage" aria-hidden="true">
-      <div class="medal" id="giftIcon"></div>
-      <canvas id="giftCanvas"></canvas>
-    </div>
-    <p class="lead">All I want for Christmas is…</p>
-    <h3 class="wish" id="giftWish"></h3>
-    <p class="note" id="giftNote"></p>
-    <footer class="gift-nav">
-      <button type="button" class="nav" id="prev" aria-label="Previous wish"><span aria-hidden="true">←</span> <span class="nav-t">Prev</span></button>
-      <button type="button" class="share" id="share">Share this wish</button>
-      <button type="button" class="nav" id="next" aria-label="Next wish"><span class="nav-t">Next</span> <span aria-hidden="true">→</span></button>
-    </footer>
-  </article>
-</dialog>
+
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="decor.js"></script>
