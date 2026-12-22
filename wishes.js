@@ -72,7 +72,7 @@ window.WISHES = [
   { n: 24, wish: "A platform built for everyone.", finally: "Universal Design.",
     note: "One more door and a promise: design for the edges and the middle takes care of itself. Captions, curb cuts, voice control and dark mode all began as accommodations and ended up in everybody's pocket. Build it for everyone from the start, not as an afterthought.",
     icon: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="14.500" r="2.600"/><path d="M13.500 20.500 24 22.500l10.500-2M24 22.500V31m0 0-5 9m5-9 5 9"/>' },
-  { n: 25, wish: "GOOD UX.", finally: "Finally.",
+  { n: 25, wish: "Good UX.", finally: "Finally.",
     note: "No tricks. No dark patterns. No treasure maps. Just things that work, for the people who use them. Merry Christmas, and may all your flows be frictionless.",
     icon: '<path d="m24 4 5.600 12.200 13.400 1.500-10 9 2.800 13.200L24 33l-11.800 6.900L15 26.700l-10-9 13.400-1.500z"/>' }
 ];
@@ -100,7 +100,7 @@ window.LEARN = {
   "body": "People make mistakes and change their minds. Clear exits and a back button that behaves the way people expect let them recover without losing their place or their work."
  },
  "3": {
-  "rule": "Recognition over recall, and no redundant entry",
+  "rule": "Recognition over recall and no redundant entry",
   "source": "Nielsen's heuristic #6 · WCAG 3.3.7",
   "body": "Never make people remember or retype what they already told you. WCAG 2.2 criterion 3.3.7 (Redundant Entry) turns this into a requirement: information entered earlier in a process should be offered again."
  },
@@ -125,7 +125,7 @@ window.LEARN = {
   "body": "Normal text needs a contrast ratio of at least 4.5:1 against its background, and large text at least 3:1. It helps people with low vision and everyone using a phone in sunlight."
  },
  "8": {
-  "rule": "Visibility of system status, and response-time limits",
+  "rule": "Visibility of system status and response-time limits",
   "source": "Nielsen's heuristic #1 · Jakob Nielsen's three limits",
   "body": "About 0.1 s feels instant, about 1 s keeps a person's flow of thought and about 10 s is the limit of their attention. Past one second show that something is happening; past ten, show real progress."
  },
@@ -215,4 +215,33 @@ window.LEARN = {
   "body": "People judge an experience mostly by its most intense moment and by how it ends. Good UX is what you get when every small rule above is kept, and the last step feels as good as the first."
  }
 
+};
+
+// category and one small, practical step for every door
+window.PRACTICE = {
+  1: ["Affordance", "Print one screen in black and white. Circle everything that looks tappable, then check whether you were right."],
+  2: ["Control", "Go three steps into your main flow and press the browser's back button. Note everything you lost."],
+  3: ["Forms", "Add autocomplete attributes to your name, email and address fields. It takes minutes and saves people a lot of typing."],
+  4: ["Errors", "Take your most common error message and rewrite it in three parts: what happened, why and what to do next."],
+  5: ["Search", "Look at last month's searches with zero results. Fix the top ten with synonyms and typo tolerance."],
+  6: ["Consent", "Put Accept and Reject side by side. Same size, same colour, same number of clicks."],
+  7: ["Accessibility", "Run a contrast checker on your lightest grey text. Then read it outside on your phone."],
+  8: ["Feedback", "Throttle your connection to slow 3G and use your own product. Write down every moment you wondered if it broke."],
+  9: ["Trust", "Unsubscribe from your own newsletter and count the clicks. If it takes more than one, you have your next ticket."],
+  10: ["Mobile", "Use your app one-handed on a crowded bus. Move whatever made you shift your grip."],
+  11: ["Prevention", "Show the rules next to the password field and tick them off as the person types."],
+  12: ["Onboarding", "Open your product with a brand new account. Give every blank screen one sentence and one button."],
+  13: ["Checkout", "Try to buy something as a guest. Ask for the account on the thank-you page, when it is a favour and not a toll."],
+  14: ["Theming", "Name colours by role, such as surface or text, not by value. Then tune each role for dark on its own."],
+  15: ["Accessibility", "Read your alt text aloud to someone on the phone. If they can picture why the image is there, it works."],
+  16: ["Navigation", "Show five people your menu and ask what they expect behind each label. Rename the ones that make them guess."],
+  17: ["Control", "Open every modal you have and close it using only the keyboard. Check where the focus lands."],
+  18: ["Forgiveness", "Replace one \u201cAre you sure?\u201d with an Undo that lasts ten seconds."],
+  19: ["Consistency", "Screenshot every primary button in your product and put them on one page. Pick one. Retire the rest."],
+  20: ["Research", "Book five short conversations for next week. Bring one task and no slides."],
+  21: ["Attention", "List every notification you send. Keep the ones you would text to a friend."],
+  22: ["Accessibility", "Unplug your mouse for ten minutes. Every time you lose your place, you have found a bug."],
+  23: ["Teamwork", "Before your next handoff, add the empty, loading and error states. Those are the quick questions."],
+  24: ["Inclusion", "Pick one feature and try it with captions on, at 200% zoom and with one hand. Fix the first thing that breaks."],
+  25: ["The finale", "Choose the last screen of your most important flow and make it the best one."]
 };

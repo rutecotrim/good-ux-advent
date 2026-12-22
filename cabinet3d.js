@@ -34,7 +34,7 @@ function medallion(n, wine, hc) {
   r.addColorStop(0, wine ? '#8a2a4a' : '#fffaf0'); r.addColorStop(1, wine ? '#4d0e23' : '#eadbbd');
   g.fillStyle = r; g.beginPath(); g.arc(80, 80, 78, 0, 7); g.fill();
   g.strokeStyle = 'rgba(217,184,120,.8)'; g.lineWidth = 3; g.beginPath(); g.arc(80, 80, 66, 0, 7); g.stroke();
-  g.fillStyle = wine ? '#f8f1e4' : '#5e1429'; g.font = 'italic 600 74px "Cormorant Garamond", Georgia, serif'; inkCentered(g, String(n), 80, 80);
+  g.fillStyle = wine ? '#f8f1e4' : '#5e1429'; g.font = 'italic 600 60px "Bodoni Moda", Georgia, serif'; inkCentered(g, String(n), 80, 80);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 function dustTexture() {
@@ -56,13 +56,13 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5;
   const key = new THREE.DirectionalLight(0xfff0d8, 1.35); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0004; scene.add(key, key.target);
-  const cam = new THREE.PerspectiveCamera(30, 1, 10, 6000);
+  const cam = new THREE.PerspectiveCamera(17, 1, 100, 16000);
 
   const woodWine = woodTexture('#5a1327', '#240510', 7), woodIvory = woodTexture('#f1e6cf', '#a98a55', 11);
   const glow = glowTexture(), goldMat = new THREE.MeshPhysicalMaterial({ color: 0xc99a3e, metalness: 1, roughness: .28, clearcoat: .6, side: THREE.DoubleSide });
   const satinGold = new THREE.MeshPhysicalMaterial({ color: GOLD, metalness: 1, roughness: .3, clearcoat: .4 });
   const satinWine = new THREE.MeshPhysicalMaterial({ color: 0x6b1a31, roughness: .35, sheen: 1, sheenColor: new THREE.Color(0xff9bb0), clearcoat: .5 });
-  const innerMat = (n) => new THREE.MeshStandardMaterial(document.documentElement.dataset.theme === 'hc' ? { color: 0x000000, emissive: 0x1c1c1c, emissiveIntensity: 1,  roughness: .9, side: THREE.BackSide } : { color: 0x3a0a1a, emissive: n === 25 ? 0xd9a040 : 0xc98a3a, emissiveIntensity: .45, roughness: .8, side: THREE.BackSide });
+  const innerMat = (n) => new THREE.MeshStandardMaterial(document.documentElement.dataset.theme === 'hc' ? { color: 0x000000, emissive: 0x1c1c1c, emissiveIntensity: 1,  roughness: .9, side: THREE.BackSide } : { color: 0x4a2412, emissive: n === 25 ? 0xd9a040 : 0xb07a30, emissiveIntensity: .3, roughness: .8, side: THREE.BackSide });
 
   const hc = () => document.documentElement.dataset.theme === 'hc';
   const hcBlack = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: .5 });
@@ -78,7 +78,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
     const dist = (H / 2) / Math.tan(cam.fov * Math.PI / 360);
     cam.aspect = W / H; cam.position.set(W / 2, -H / 2, dist); cam.lookAt(W / 2, -H / 2, 0); cam.updateProjectionMatrix();
     key.position.set(W * .1, H * .35, dist * .9); key.target.position.set(W / 2, -H / 2, 0);
-    const sc = key.shadow.camera; sc.left = -W; sc.right = W; sc.top = H; sc.bottom = -H; sc.near = 10; sc.far = dist * 3; sc.updateProjectionMatrix();
+    const sc = key.shadow.camera; sc.left = -W; sc.right = W; sc.top = H; sc.bottom = -H; sc.near = 10; sc.far = dist * 2; sc.updateProjectionMatrix();
 
     const gr = grid.getBoundingClientRect(), back = new THREE.Group(); scene.add(back); items.push({ root: back, li: document.createElement('i'), hinge: { rotation: {} }, lamp: { material: {} }, holder: {}, dummy: true });
     const bk = new THREE.Mesh(new THREE.PlaneGeometry(gr.width, gr.height), new THREE.MeshStandardMaterial({ color: hc() ? 0x000000 : 0x2a0612, roughness: .9 }));
@@ -101,27 +101,33 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
       const hinge = new THREE.Group(); hinge.position.set(0, 0, 0); root.add(hinge);
       const door = new THREE.Group(); door.position.set(w / 2, -h / 2, 0); hinge.add(door);
       const face = (grand && !hc())
-        ? new THREE.MeshPhysicalMaterial({ color: 0xd9b878, metalness: 1, roughness: .22, clearcoat: .8 })
+        ? new THREE.MeshPhysicalMaterial({ color: 0xe6c987, metalness: .55, roughness: .3, clearcoat: .8 })
         : hc() ? new THREE.MeshStandardMaterial({ color: (odd && !grand) ? 0x000000 : 0xffffff, roughness: .6 })
-        : new THREE.MeshPhysicalMaterial({ map: wine ? woodWine : woodIvory, roughness: .45, clearcoat: .5, clearcoatRoughness: .25 });
+        : new THREE.MeshPhysicalMaterial({ map: wine ? woodWine : woodIvory, roughness: .72, specularIntensity: .45, clearcoat: .1, clearcoatRoughness: .5 });
       const panel = new THREE.Mesh(new RoundedBoxGeometry(w - 2, h - 2, 12, 4, 3), face); panel.position.z = 6; panel.castShadow = panel.receiveShadow = true; door.add(panel);
       const rib = hc() ? (grand ? hcBlack : hcYellow) : (grand ? satinWine : (wine ? satinGold : satinWine)), rw = u * .12;
-      const v = new THREE.Mesh(new RoundedBoxGeometry(rw, h - 2, 14, 3, 2), rib), hz = new THREE.Mesh(new RoundedBoxGeometry(w - 2, rw, 14, 3, 2), rib);
-      v.position.z = hz.position.z = 6.4; v.castShadow = hz.castShadow = true; door.add(v, hz);
+      // four ribbon arms that stop under the medallion rim (running them beneath the disc let their edges bleed through as hairlines)
+      const cut = u * .208;
+      for (const [len, x, y, up] of [[h / 2 - 1 - cut, 0, 1, 1], [h / 2 - 1 - cut, 0, -1, 1], [w / 2 - 1 - cut, 1, 0, 0], [w / 2 - 1 - cut, -1, 0, 0]]) {
+        const arm = new THREE.Mesh(new RoundedBoxGeometry(up ? rw : len, up ? len : rw, 14, 3, 2), rib);
+        arm.position.set(x * (cut + len / 2), y * (cut + len / 2), 6.4); arm.castShadow = true; door.add(arm);
+      }
       const med = new THREE.Mesh(new THREE.CylinderGeometry(u * .22, u * .22, 7, 48), hc() ? hcYellow : satinGold); med.rotation.x = Math.PI / 2; med.position.z = 15; med.castShadow = true; door.add(med);
-      const disc = new THREE.Mesh(new THREE.CircleGeometry(u * .2, 48), new THREE.MeshStandardMaterial({ map: medallion(n, wine || grand, hc()), roughness: .4 })); disc.position.z = 18.6; door.add(disc);
-      door.traverse((m) => { if (m.isMesh) m.material = m.material.clone(); });
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(u * .2, 48), new THREE.MeshStandardMaterial({ map: medallion(n, wine || grand, hc()), roughness: .4 })); disc.position.z = 19.4; door.add(disc);
       Object.assign(root.userData, { hinge, lamp, holder });
       scene.add(root); items.push({ n, li, root, hinge, lamp, holder, face, door, ico, angle: 0, target: 0, w });
     });
     sync(true);
   }
 
+  // resting angle: open doors stand square to the calendar so they never hide a neighbour; the door whose turn it is waits ajar, light spilling out
+  const rest = (it) => it.open ? -1.64 : it.hover ? -.5 : (it.ready ? -.28 : 0);
+
   function sync(snap) {
     items.filter((it) => !it.dummy).forEach((it) => {
       const open = it.li.classList.contains('open');
-      it.locked = it.li.classList.contains('locked'); it.ready = it.li.classList.contains('next'); it.door.traverse((m) => { if (m.isMesh) { m.material.transparent = true; m.material.opacity = 1; m.material.depthWrite = true; } }); if (it.locked) it.hover = false;
-      it.open = open; it.target = open ? -1.85 : (it.hover ? -.2 : 0);
+      it.locked = it.li.classList.contains('locked'); it.ready = it.li.classList.contains('next'); it.current = it.li.classList.contains('current'); if (it.locked) it.hover = false;
+      it.open = open; it.target = rest(it);
       if (snap || reduce) it.angle = it.target;
     });
     kick();
@@ -131,19 +137,19 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
     const nowT = performance.now() / 1000, dt = Math.min(.05, nowT - (frame.t || nowT)); frame.t = nowT;
     for (const it of items) {
       if (it.dummy) continue;
-      const tgt = it.open ? -1.85 : (it.hover ? -.2 : 0);
+      const tgt = rest(it);
       it.target = tgt; const d = tgt - it.angle;
-      if (Math.abs(d) > .002) { it.angle += d * (reduce ? 1 : .11); moving = true; } else it.angle = tgt;
+      if (Math.abs(d) > .002) { it.angle += d * (reduce ? 1 : 1 - Math.exp(-6.6 * dt)); moving = true; } else it.angle = tgt;
       // contact: the door reaches its frame -> a small rebound (damped spring) and a puff of dust
       if (it.angle < -.5) it.closing = true;
-      if (it.closing && it.target === 0 && it.angle > -.05) { it.closing = false; if (!reduce) { it.ov = -1.5; impact(it); } }
+      if (it.closing && !it.open && it.angle > it.target - .05) { it.closing = false; if (!reduce) { it.ov = -1.5; impact(it); } }
       if (it.ov || it.off) {
         it.ov = (it.ov || 0) + (-190 * (it.off || 0) - 15 * (it.ov || 0)) * dt; it.off = (it.off || 0) + it.ov * dt;
         if (Math.abs(it.off) < .0008 && Math.abs(it.ov) < .01) it.off = it.ov = 0; else moving = true;
       }
       it.hinge.rotation.y = it.angle + (it.off || 0);
       const k = THREE.MathUtils.clamp(-it.angle / 1.2, 0, 1);
-      it.root.userData.cav.visible = it.angle < -.03; it.lamp.material.opacity = k * .6; it.holder.visible = k > .02; it.holder.scale.setScalar(.6 + .4 * k);
+      it.root.userData.cav.visible = it.angle < -.03; it.lamp.material.opacity = k * (it.current ? .8 : .45); it.holder.visible = k > .02; it.holder.scale.setScalar(.6 + .4 * k);
       // hovering an open door spins the sculpture; it eases to a stop when the pointer leaves
       it.w = (it.w || 0) + (((it.spin && !reduce) ? 2.4 : 0) - (it.w || 0)) * .08;
       if (Math.abs(it.w) > .02) { it.ico.rotation.y += it.w / 60; moving = true; }
@@ -160,6 +166,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   const puffs = [], dustTex = dustTexture();
   function impact(it) {                                       // dust kicked up along the free edge of the door as it meets the frame
     const r = it.li.getBoundingClientRect(), cr = cabinet.getBoundingClientRect(), w = r.width, h = r.height, x0 = r.left - cr.left, y0 = r.top - cr.top;
+    if (puffs.length > 90) return;                            // closing many doors at once: a few puffs are enough
     for (let i = 0; i < 12; i++) {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dustTex, color: hc() ? 0xffffff : 0xe8d9bd, transparent: true, opacity: 0, depthWrite: false }));
       s.position.set(x0 + w - 3, -(y0 + h * (.08 + Math.random() * .84)), 24); scene.add(s);
@@ -177,7 +184,7 @@ export function startCabinet({ cabinet, grid, icons, reduce = false }) {
   window.addEventListener('theme:change', () => build());
   let rt; const rebuild = () => { clearTimeout(rt); rt = setTimeout(build, 140); };
   new ResizeObserver(rebuild).observe(cabinet);
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(build);
+  (document.fonts ? document.fonts.load('italic 600 60px "Bodoni Moda"', '0123456789').catch(() => {}) : Promise.resolve()).then(build);
   build();
   grid.classList.add('gl');
 }

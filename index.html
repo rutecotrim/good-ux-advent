@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>try{var t=JSON.parse(localStorage.getItem('goodux-theme'));if(!t&&matchMedia('(prefers-contrast: more)').matches)t='hc';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
@@ -44,9 +44,13 @@
 </header>
 
 <main>
+  <section class="progress" aria-label="Your progress">
+    <p id="progressTxt" aria-live="polite">0 of 25 doors unwrapped</p>
+    <div class="bar" role="progressbar" aria-label="Doors unwrapped" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+  </section>
   <div class="layout">
   <section class="cabinet" id="calendar" tabindex="-1" aria-labelledby="cal-title">
-    <h2 id="cal-title" class="sr-only">The advent calendar: 25 doors: 24 wishes and one last surprise</h2>
+    <h2 id="cal-title" class="sr-only">The advent calendar: 25 doors to open in order</h2>
     <div class="grid" id="grid"></div>
   </section>
 
@@ -66,6 +70,7 @@
           <h4 class="learn-t" id="learnTitle"></h4>
           <p class="learn-s" id="learnSource"></p>
           <p class="learn-b" id="learnBody"></p>
+          <div class="learn-try"><p class="try-k">Try it today</p><p class="try-b" id="learnTry"></p></div>
         </section>
       </div>
       <footer class="gift-nav">
@@ -80,11 +85,7 @@
   </aside>
   </div>
 
-  <section class="progress" aria-live="polite">
-    <div class="bar" role="progressbar" aria-label="Doors unwrapped" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
-    <p id="progressTxt">0 of 25 doors unwrapped</p>
-    <button type="button" class="ghost" id="reset">Close all the little doors</button>
-  </section>
+  <p class="tidy"><button type="button" class="ghost" id="reset" hidden>Close all the little doors</button></p>
 </main>
 
 <div class="end" aria-hidden="true"></div>
