@@ -59,7 +59,7 @@
 <main>
   <div class="layout">
   <section class="cabinet" aria-labelledby="cal-title">
-    <h2 id="cal-title" class="sr-only">The advent calendar: 24 doors, 24 wishes</h2>
+    <h2 id="cal-title" class="sr-only">The advent calendar: 25 doors: 24 wishes and one last surprise</h2>
     <svg class="lights" viewBox="0 0 1060 44" aria-hidden="true" focusable="false">
       <path id="wire" d="M0 8 Q132 40 265 8 T530 8 T795 8 T1060 8" fill="none" stroke="#a98443" stroke-width="1.4"/>
       <g id="bulbs"></g>
@@ -90,6 +90,12 @@
         <p class="lead" id="giftLead">All I want for Christmas is…</p>
         <h3 class="wish" id="giftWish"></h3>
         <p class="note" id="giftNote"></p>
+        <section class="learn" id="giftLearn">
+          <p class="learn-k">Today you learned</p>
+          <h4 class="learn-t" id="learnTitle"></h4>
+          <p class="learn-s" id="learnSource"></p>
+          <p class="learn-b" id="learnBody"></p>
+        </section>
       </div>
       <footer class="gift-nav">
         <button type="button" class="nav" id="prev" aria-label="Previous wish"><span aria-hidden="true">←</span> <span class="nav-t">Prev</span></button>
@@ -105,8 +111,8 @@
   </div>
 
   <section class="progress" aria-live="polite">
-    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
-    <p id="progressTxt">0 of 24 wishes unwrapped</p>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="25" aria-valuenow="0" id="bar"><i id="barFill"></i></div>
+    <p id="progressTxt">0 of 25 doors unwrapped</p>
     <button type="button" class="ghost" id="reset">Rewrap all the doors</button>
   </section>
 </main>
