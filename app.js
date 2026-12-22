@@ -38,12 +38,8 @@
     const echo = new T.FeedbackDelay({ delayTime: .26, feedback: .28, wet: .18 });
     const chorus = new T.Chorus(2.2, 3.5, .6).start();
     const out = new T.Volume(-2).toDestination();
-    // the doors shutting: one heavy, low wooden thud. A deep sine carries the weight; a quiet octave above it keeps the
-    // thud audible on laptop and phone speakers, which cannot play the lowest notes
-    const lp = new T.Filter(320, 'lowpass').connect(out); lp.connect(new T.Gain(.12).connect(rev));
-    const low = new T.Synth({ oscillator: { type: 'sine' }, envelope: { attack: .012, decay: .55, sustain: 0, release: .25 } }).connect(lp); low.volume.value = -1.5;
-    const body = new T.Synth({ oscillator: { type: 'triangle' }, envelope: { attack: .01, decay: .26, sustain: 0, release: .15 } }).connect(lp); body.volume.value = -2;
-    const thud = { hit(t, v) { low.triggerAttackRelease('A1', .55, t, v); body.triggerAttackRelease('A2', .26, t, v * .8); } };
+    // the doors shutting: one soft, low "bup" with a little room around it
+    const lp = new T.Filter(420, 'lowpass'), thud = new T.Synth({ oscillator: { type: 'sine' }, envelope: { attack: .014, decay: .16, sustain: 0, release: .1 } }); thud.volume.value = 5; thud.chain(lp, rev, out);
     const glass = new T.PolySynth(T.FMSynth, {
       harmonicity: 3.01, modulationIndex: 1.8, oscillator: { type: 'sine' }, modulation: { type: 'sine' },
       envelope: { attack: .004, decay: 1.2, sustain: 0, release: 1.4 }, modulationEnvelope: { attack: .002, decay: .5, sustain: 0, release: .7 },
@@ -53,7 +49,7 @@
     }); choir.maxPolyphony = 8; choir.volume.value = -17; choir.chain(chorus, rev, out);
     // wake every voice once, silently, so the first real note does not compile anything
     glass.triggerAttackRelease('C6', .01, T.now(), 0); choir.triggerAttackRelease('C4', .01, T.now(), 0);
-    thud.hit(T.now(), 0);
+    thud.triggerAttackRelease('G2', .01, T.now(), 0);
     nap(); return (fx = { T, glass, choir, thud });
   })()));
   // the sound engine sleeps between sounds: left running, it keeps the processor busy even in silence
@@ -75,7 +71,7 @@
   // all the little doors shutting: ONE soft, low "bup" however many were open (no run of knocks, no extra notes)
   async function closeSound() {
     if (!soundOn) return; const s = await sound(); if (!s) return;
-    s.thud.hit(s.T.now() + .01, .95);
+    s.thud.triggerAttackRelease('G2', '8n', s.T.now() + .01, .7);
   }
   const chimeFor = (n) => {
     if (!soundOn) return;
