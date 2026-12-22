@@ -85,7 +85,7 @@ const jobs = {
           }
           const knot = new THREE.Mesh(new THREE.SphereGeometry(.1, 32, 24), rib); knot.scale.set(1, .9, 1.35); knot.position.y = .03; knot.castShadow = true; bow.add(knot); lid.add(bow); root.add(lid);
         }
-        out[`gift-${t}-${part}.webp`] = crop(shot(s, cam, w * 2, h * 2));
+        out[`gift-${t}-${part === 'box' ? 'open' : part}.webp`] = crop(shot(s, cam, w * 2, h * 2));
       }
     }
     // the little things that fly out, side by side, 120 px each
