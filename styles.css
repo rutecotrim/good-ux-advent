@@ -382,3 +382,6 @@ html,body{overflow-x:clip}                         /* the oversized gift canvas 
 .toast.show{translate:-50% -50%}
 .toast.warn{background:#fff6e0;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 2px #c0392b}
 .toast-ico{display:inline-flex;color:#b3261e;flex:none}
+
+/* long text reads better left-aligned; only the headline stays centered */
+.gift .note{text-align:left;max-width:40ch}
