@@ -321,3 +321,7 @@ footer{text-align:center;padding:56px 20px 64px}
 /* door 24: the 3D star replaces the flat medal */
 .gift.has3d.final .medal{display:none}
 .sub{margin-bottom:64px!important}
+
+/* the gift canvas is larger than the stage so the burst is never cut off (must come after the earlier canvas rules) */
+.gift.has3d .stage canvas{inset:auto;left:-110px;top:-90px;width:calc(100% + 220px);height:calc(100% + 110px)}
+.gift,.reveal,.layout{overflow:visible}
