@@ -77,6 +77,8 @@ window.WISHES = [
     icon: '<circle cx="24" cy="24" r="18"/><circle cx="24" cy="14.500" r="2.600"/><path d="M13.500 20.500 24 22.500l10.500-2M24 22.500V31m0 0-5 9m5-9 5 9"/>' }
 ];
 // Scattered, like a real calendar. 25 is always last, and always special.
+// door sizes [columns, rows] in a 5 x 7 grid (packs with no gaps, in order)
+window.SIZES = [[1,1],[1,1],[1,2],[1,1],[1,1],[1,1],[1,1],[1,2],[1,1],[1,1],[2,2],[1,1],[1,1],[1,1],[1,2],[1,1],[2,1],[1,1],[1,2],[1,1],[1,1],[2,1],[1,1],[1,1],[2,1]];
 window.ORDER = Array.from({ length: 25 }, (_, i) => i + 1);   // doors in order, 1 to 25
 
 // What each door teaches: a principle, rule or standard behind the wish.
