@@ -114,7 +114,7 @@
     const li = slot(n);
     clearTimeout(showT);
     if (opened.has(n)) { chimeFor(n); show(n); return; }
-    if (n !== nextDoor()) { toast(n < 26 && nextDoor() <= 25 ? `Not yet. Open door ${nextDoor()} first.` : ''); return; }
+    if (n !== nextDoor()) { toast(`Not yet. Open door ${nextDoor()} first.`, 'warn'); return; }
     chimeFor(n);
     li.classList.add('wrapping');
     const r = li.getBoundingClientRect();
@@ -172,14 +172,16 @@
   });
   $('#prev').onclick = () => go(-1);
   $('#next').onclick = () => go(1);
-  $('#surprise').onclick = () => {
-    const pool = [...opened]; if (!pool.length) { unwrap(1); return; }       // re-read a random door you have already opened
-    unwrap(pool[Math.floor(Math.random() * pool.length)]);
-  };
   $('#back').onclick = () => $('.cabinet').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 
   // ---- share
-  const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2200); };
+  let toastT;
+  const toast = (m, kind) => {
+    const t = $('#toast'); t.textContent = '';
+    if (kind === 'warn') { const i = document.createElement('span'); i.className = 'toast-ico'; i.setAttribute('aria-hidden', 'true'); i.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>'; t.appendChild(i); }
+    t.appendChild(document.createTextNode(m)); t.classList.toggle('warn', kind === 'warn'); t.classList.add('show');
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), kind === 'warn' ? 2600 : 2200);
+  };
   $('#share').onclick = async () => {
     const w = W[current - 1];
     const text = current === 24 ? 'All I want for Christmas is… GOOD UX. Finally.'
