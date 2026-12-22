@@ -12,8 +12,8 @@ window.WISHES = [
   { n: 4, wish: "Error messages written by (and to) a human.",
     note: "“Something went wrong” is not a diagnosis. Neither is a #19873410 error code. Tell me what, tell me why, tell me what to do next. Extra points for no blame.",
     icon: '<path d="M24 6 44 40H4Z"/><path d="M24 18v11"/><circle cx="24" cy="34.500" r="1.300"/>' },
-  { n: 5, wish: "Search that finds what I typed.",
-    note: "I typed “shoes”. I got “Did you mean: philosophy?”. Santa, please.",
+  { n: 5, wish: "Search that forgives my typo.",
+    note: "I typed “sneekers” into a shoe shop. It said “0 results” and showed me a sad illustration. I wanted sneakers.",
     icon: '<circle cx="21" cy="21" r="12"/><path d="m30 30 11 11M16 21l4 4 7-8"/>' },
   { n: 6, wish: "A cookie banner with a real “No”.",
     note: "Same size, same colour, same single click. Consent shouldn't require a treasure map and three toggles in a trench coat.",
@@ -112,7 +112,7 @@ window.LEARN = {
  "5": {
   "rule": "Match between the system and the real world",
   "source": "Nielsen's heuristic #2",
-  "body": "Speak your users' language, not your database's. Good search forgives typos, plurals and synonyms, because it should match what people mean rather than only what happens to be stored."
+  "body": "Speak your users' language, not your database's. A shop search should treat “sneekers”, “sneakers” and “trainers” as the same wish, and say “Showing results for sneakers” instead of a dead end. Match what people mean, not only what happens to be stored."
  },
  "6": {
   "rule": "Consent must be as easy to refuse as to give",
