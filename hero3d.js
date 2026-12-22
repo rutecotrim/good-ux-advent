@@ -1,4 +1,4 @@
-// Hanging 3D baubles at the sides of the hero. They sway like pendulums and get nudged by the cursor.
+// Hanging 3D baubles at the sides of the hero. They hang still.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -10,7 +10,8 @@ const COLORS = [
   { c: 0x8a2a4a, m: .3, r: .22 },  // rosewood
 ];
 // [x as fraction of width, string length px, radius px]
-const SPEC = [[.04, 250, 30], [.09, 380, 24], [.135, 170, 18], [.945, 270, 30], [.905, 400, 24], [.865, 160, 18]];
+// string length and radius per bauble; they hang from anchor points on the garland (see decor.js)
+const SPEC = [[0, 120, 26], [0, 170, 20], [0, 90, 17], [0, 120, 26], [0, 170, 20], [0, 90, 17]];
 
 export function startHero(canvas, { reduce = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -37,45 +38,23 @@ export function startHero(canvas, { reduce = false } = {}) {
     W = canvas.clientWidth; H = canvas.clientHeight;
     renderer.setSize(W, H, false);
     cam.right = W; cam.top = 0; cam.bottom = -H; cam.updateProjectionMatrix();
-    scale = W < 760 ? .6 : 1;
-    balls.forEach((b) => {
+    scale = W < 700 ? .7 : 1;
+    balls.forEach((b, i) => {
       const L = b.len * scale, R = b.r * scale;
       b.L = L; b.R = R; b.ball.scale.setScalar(R); b.cap.scale.setScalar(R * .45);
       b.line.scale.set(1, L, 1);
-      b.g.position.set(b.fx * W, 0, 0);
+      const a = (window.GARLAND_ANCHORS || [])[i];
+      b.g.position.set(a ? a.x : 0, a ? -a.y : 0, 0);
       b.ball.position.y = -L - R * .95; b.cap.position.y = -L - R * .08;
-      b.line.visible = true; b.hid = W < 560 && b.fx > .1 && b.fx < .9;
-      b.g.visible = !b.hid;
+      b.g.visible = !!a;
     });
   }
-  new ResizeObserver(() => { layout(); if (reduce) renderer.render(scene, cam); }).observe(canvas);
+  new ResizeObserver(() => { layout(); draw(); }).observe(canvas);
+  addEventListener('garland:update', () => { layout(); draw(); });
 
-  addEventListener('pointermove', (e) => {
-    const x = e.clientX, y = e.clientY + scrollY;
-    vx = x - mx; mx = x; my = y;
-  }, { passive: true });
-
-  function tick(now) {
-    const dt = Math.min((now - last) / 1000, .05); last = now;
-    if (scrollY < H + 40) {
-      balls.forEach((b) => {
-        // pendulum + gentle idle breeze + cursor nudge
-        const wn = Math.sqrt(900 / (b.L + b.R));
-        const breeze = Math.sin(now / 1900 + b.ph * 1.7) * .18 * wn;
-        const bx = b.g.position.x, by = -(b.L + b.R);
-        if (Math.abs(mx - bx) < 90 + b.R && my < H) b.w += Math.max(-1, Math.min(1, vx / 60)) * .5 * dt * 60 * .05 * (b.L > 250 ? .8 : 1);
-        b.w += (-wn * wn * Math.sin(b.th) - 0.35 * b.w + breeze) * dt;
-        b.th = Math.max(-.45, Math.min(.45, b.th + b.w * dt));
-        b.g.rotation.z = b.th;
-        b.ball.rotation.y += dt * .3;
-      });
-      vx *= .9;
-      renderer.render(scene, cam);
-    }
-    raf = requestAnimationFrame(tick);
-  }
-  layout();
-  if (reduce) { balls.forEach((b, i) => { b.g.rotation.z = (i % 2 ? .05 : -.05); }); renderer.render(scene, cam); return () => {}; }
-  raf = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(raf);
+  // Baubles simply hang: a tiny fixed tilt each, rendered on load and on resize only.
+  const TILT = [-.03, .025, -.015, .03, -.025, .02];
+  const draw = () => { balls.forEach((b, i) => { b.g.rotation.z = TILT[i % TILT.length]; }); renderer.render(scene, cam); };
+  layout(); draw();
+  return () => {};
 }
