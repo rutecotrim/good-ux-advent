@@ -162,13 +162,13 @@ main{padding:28px 16px 12px}
 .gift-extra .ghost{color:var(--wine-700);border-color:rgba(94,20,41,.35);background:rgba(94,20,41,.04);margin-top:6px}
 .gift.final .gift-extra .ghost{color:var(--gold-hi)}
 .gift-extra .ghost:hover{border-color:currentColor;background:rgba(94,20,41,.1);color:var(--wine-700)}
-.gift-extra .back{display:none}
+.gift-extra .to-doors{display:none}
 .gift.idle .note{max-width:30ch}
 @media (max-height:800px){.stage{height:240px}.gift-nav{margin-top:18px}}
 @media (max-width:1180px){
   .layout{grid-template-columns:1fr;max-width:1060px;gap:30px}
-  .reveal{position:static;order:-1;max-width:480px;margin:0 auto;width:100%}
-  .gift-extra .back{display:inline-block}
+  .reveal{display:none}
+  .gift-extra .to-doors{display:inline-block}
 }
 @media (max-width:560px){.stage{height:260px}.nav-t{display:none}}
 
@@ -366,7 +366,7 @@ html[data-theme="hc"] .try-k{color:var(--hc-y)!important}html[data-theme="hc"] .
 .gift.final .wish{font-size:clamp(46px,5vw,60px);letter-spacing:-.015em}
 .gift.final .wish em{font-weight:400}
 .learn-t{font-weight:600;font-size:20px;line-height:1.35}
-@media (min-width:561px) and (max-width:1180px){.reveal{max-width:600px}.gift .wish{font-size:36px}}
+@media (min-width:561px) and (max-width:1180px){.gift .wish{font-size:36px}}
 @media (max-width:360px){.sound{padding:8px 12px}.track{letter-spacing:.1em}.gift{padding-left:18px;padding-right:18px}}
 .hero .sub{margin:8px auto 14px}
 @media (max-width:560px){.h-big{font-size:clamp(58px,19vw,92px)}.gift.final .wish em{font-size:22px}}
@@ -473,11 +473,23 @@ html[data-theme="hc"] .seal b{color:#000}
 
 /* "Close all the little doors" sits under the calendar; on desktop its bottom lines up with the card */
 .left{display:flex;flex-direction:column;align-self:stretch;min-width:0}
-.tidy{margin-top:28px}
-@media (min-width:1181px){.tidy{margin-top:auto;padding-top:24px}.tidy .ghost{margin:0}}
+.tidy{margin-top:14px}
+@media (min-width:1181px){.tidy{margin-top:24px}.tidy .ghost{margin:0}}
 
 /* two-line messages: what happened, then what to do */
 .toast b{display:block;font-weight:700;font-size:20px;line-height:1.3}.toast small{display:block;font-size:17px;line-height:1.4;margin-top:4px;letter-spacing:.02em}
 .toast b,.toast small{text-wrap:balance}
 .toast{width:max-content}
 @media (max-width:560px){.toast.warn{padding:16px 20px}}
+/* ---------- the wish card over the calendar (phones and tablets) ---------- */
+.pop{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:16px;border:0;background:none;overflow:hidden auto;overscroll-behavior:contain}
+.pop[open]{display:flex}
+.pop::backdrop{background:rgba(28,4,12,.78)}
+.pop .gift{margin:auto;width:100%;max-width:560px}
+.pop[open] .gift{animation:popIn .35s var(--ease)}
+@keyframes popIn{from{opacity:0;translate:0 24px}}
+.card-x{z-index:5}
+.reveal .card-x{display:none}
+.pop .track{padding:0 44px}
+html:has(.pop[open]){overflow:hidden}
+@media (prefers-reduced-motion:reduce){.pop[open] .gift{animation:none}}
