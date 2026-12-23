@@ -97,6 +97,7 @@
   };
 
   // ---- build the calendar
+  const wide = matchMedia('(min-width:1181px)'), pop = $('#pop');
   let rowEl;
   ORDER.forEach((n) => {
     const w = W[n - 1], li = document.createElement('div');
@@ -155,11 +156,11 @@
       s.style.setProperty('--dy', Math.sin(a) * d - 20 + 'px');
       s.style.setProperty('--s', (big ? 14 + Math.random() * 22 : 8 + Math.random() * 12) + 'px');
       s.style.setProperty('--t', 700 + Math.random() * (big ? 1200 : 500) + 'ms');
-      document.body.appendChild(s); setTimeout(() => s.remove(), 2000);
+      (pop.open ? pop : document.body).appendChild(s); setTimeout(() => s.remove(), 2000);
     }
   }
 
-  // ---- open flow: untie the ribbon -> door swings -> the wish unwraps in the page (no overlay)
+  // ---- open flow: untie the ribbon -> door swings -> the wish unwraps beside the doors, or over them on small screens
   let showT;
   function unwrap(n) {
     const li = slot(n);
@@ -177,7 +178,7 @@
       // keep keyboard users in the flow: the door they pressed is now open, so move focus to the next one
       if (hadFocus) { const nx = nextDoor() <= 25 ? slot(nextDoor()).querySelector('.door') : li.querySelector('.cavity'); nx && nx.focus({ preventScroll: true }); }
     }, reduce ? 0 : 240);
-    showT = setTimeout(() => show(n), reduce ? 0 : 420);
+    showT = setTimeout(() => show(n), reduce ? 0 : wide.matches || pop.open ? 420 : 800);   // small screens: let the door swing before the card covers it
   }
 
   const text = { track: $('#giftTrack'), wish: $('#giftWish'), note: $('#giftNote'), box: $('#giftText') };
@@ -192,7 +193,11 @@
 
   // the panel only sticks while it fits the viewport; otherwise it scrolls with the page so every button stays reachable
   const revealEl = $('#reveal'), cardEl = $('#giftCard');
-  const wide = matchMedia('(min-width:1181px)');
+  // small screens: the card lives in a dialog over the calendar
+  const place = () => { if (pop.open) pop.close(); (wide.matches ? revealEl : pop).appendChild(cardEl); };
+  place(); wide.addEventListener('change', place);
+  $('#cardClose').onclick = $('#back').onclick = () => pop.close();
+  pop.onclick = (e) => { if (e.target === pop) pop.close(); };
   const fit = () => { revealEl.style.top = Math.min(24, innerHeight - cardEl.offsetHeight - 24) + 'px'; };
   addEventListener('resize', fit);
   // the toggles stay on screen on desktop; where they would sit on top of the card they fold into two small round buttons once you scroll
@@ -231,6 +236,7 @@
     card.classList.toggle('again', again);
     card.classList.remove('idle');
     card.classList.toggle('final', n === 25);
+    if (!wide.matches) { if (!pop.open) pop.showModal(); pop.scrollTop = 0; }
     const [cat, tip] = window.PRACTICE[n];
     text.track.innerHTML = `✦ Door <span>${n}</span> · <span>${cat}</span>`;
     text.wish.innerHTML = w.finally ? `${w.wish}<em>${w.finally}</em>` : w.wish;
@@ -241,12 +247,10 @@
     $("#prev").disabled = n === 1; $('#next').disabled = n === 25;
     text.box.classList.remove('in'); void text.box.offsetWidth; text.box.classList.add('in');
     stage3d.play(n === 25 ? 'gold' : (n % 2 ? 'burgundy' : 'ivory'), n, n === 25);
-    // when the panel sits above the doors (small screens) bring it into view
     const r = card.getBoundingClientRect();
     fit(); fitText();
     const go2 = (el) => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 24, behavior: reduce ? 'auto' : 'smooth' });
     if (wide.matches) { if (r.top < -60) go2(document.querySelector('.layout')); }
-    else if (r.top < 0 || r.top > innerHeight * .4) go2(card);
     if (n === 25) setTimeout(() => { const b = card.getBoundingClientRect();
       sparkle(b.left + b.width / 2, b.top + 150, 40, 300, true); }, 600);
   }
@@ -260,7 +264,6 @@
   });
   $('#prev').onclick = () => go(-1);
   $('#next').onclick = () => go(1);
-  $('#back').onclick = () => $('.cabinet').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 
   // ---- share
   let toastT;
