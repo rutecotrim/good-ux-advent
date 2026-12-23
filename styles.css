@@ -252,7 +252,7 @@ html,body{overflow-x:clip}                         /* the oversized gift canvas 
 @media (max-width:560px){.toggles{top:10px;right:10px;gap:6px}}
 
 /* messages appear in the middle of the screen, larger; warnings carry an icon on the left */
-.toast{top:50%;bottom:auto;translate:-50% calc(-50% + 16px);display:inline-flex;align-items:center;gap:14px;padding:18px 30px;font-size:20px;max-width:min(92vw,520px);text-align:left;border-radius:18px}
+.toast{top:50%;bottom:auto;translate:-50% calc(-50% + 16px);display:inline-flex;align-items:center;gap:14px;padding:18px 30px;font-size:20px;max-width:min(92vw,520px);text-align:left;border-radius:12px}
 .toast.show{translate:-50% -50%}
 .toast.warn{background:#fff6e0;box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 2px #c0392b}
 .toast-ico{display:inline-flex;color:#b3261e;flex:none}
