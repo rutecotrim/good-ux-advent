@@ -34,7 +34,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
 .sound{position:absolute;top:18px;right:18px;display:inline-flex;gap:8px;align-items:center;padding:8px 14px;border:1px solid rgba(217,184,120,.4);border-radius:99px;font-size:16px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);transition:.3s}
 .sound:hover{background:rgba(217,184,120,.12);border-color:var(--gold)}
 .sound-ico{font-family:var(--serif);font-size:18px;line-height:1}
-.eyebrow{display:flex;gap:2.4em;align-items:center;justify-content:center;font-size:16px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
+.eyebrow{text-align:center;text-wrap:balance;font-size:16px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:26px}
 h1{font-family:var(--serif);font-weight:500;line-height:.95}
 .h-top{display:block;font-style:italic;font-weight:400;font-size:clamp(22px,4.4vw,40px);letter-spacing:.02em;color:var(--ivory-2)}
 .h-big{
@@ -350,7 +350,7 @@ html[data-theme="hc"] .try-k{color:var(--hc-y)!important}html[data-theme="hc"] .
 .gift.again .gift-text.in{animation-delay:.12s;animation-duration:.45s}
 @media (min-width:1181px){.stage{height:236px}}
 @media (max-width:560px){
-  .eyebrow{flex-direction:column;gap:2px;letter-spacing:.2em;margin-bottom:20px}
+  .eyebrow{letter-spacing:.2em;margin-bottom:20px}
   .progress{margin-bottom:26px;padding:0 12px}
   .learn{padding:18px 16px}
 }
