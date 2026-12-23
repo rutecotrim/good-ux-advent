@@ -11,7 +11,7 @@
 <meta property="og:title" content="All I want for Christmas is… Good UX">
 <meta property="og:description" content="An interactive advent calendar. 25 doors, 25 little lessons from the UX community.">
 <meta property="og:url" content="https://rutecotrim.github.io/good-ux-advent/">
-<meta property="og:image" content="https://rutecotrim.github.io/good-ux-advent/share.jpg">
+<meta property="og:image" content="https://rutecotrim.github.io/good-ux-advent/share-calendar.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,7 +20,7 @@
 <meta name="theme-color" content="#3a0a1a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23551126'/%3E%3Cpath d='m24 8 4.6 10 10.4 1.2-7.8 7 2.2 10.3L24 31l-9.4 5.5 2.2-10.3-7.8-7L19.400 18z' fill='%23d9b878'/%3E%3C/svg%3E">
 <script>try{var t=JSON.parse(localStorage.getItem('goodux-theme'));if(!t&&matchMedia('(prefers-contrast: more)').matches)t='hc';if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="styles.css?v=2612230050">
+<link rel="stylesheet" href="styles.css?v=2612230900">
 <link rel="preload" as="font" type="font/woff2" href="fonts/bodoni-moda-italic.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/bodoni-moda-normal.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/roboto-normal.woff2" crossorigin>
@@ -82,6 +82,7 @@
 
   <aside class="reveal" id="reveal" aria-label="Your wish">
     <article class="gift idle" id="giftCard">
+      <button type="button" class="share-x card-x" id="cardClose" aria-label="Close and go back to the doors"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <p class="track" id="giftTrack"></p>
       <div class="stage" id="giftStage" aria-hidden="true">
       </div>
@@ -103,7 +104,7 @@
         <button type="button" class="nav" id="next" aria-label="Next wish"><span class="nav-t">Next</span> <span aria-hidden="true">→</span></button>
       </footer>
       <div class="gift-extra">
-        <button type="button" class="ghost back" id="back">↑ Back to the doors</button>
+        <button type="button" class="ghost to-doors" id="back">Back to the doors</button>
       </div>
     </article>
   </aside>
@@ -114,6 +115,9 @@
 <div class="end" aria-hidden="true"></div>
 
 
+
+<!-- on phones and tablets the wish card opens in here, over the calendar -->
+<dialog class="pop" id="pop" aria-labelledby="giftWish"></dialog>
 
 <dialog class="share-box" id="shareBox" aria-labelledby="shareTitle">
   <button type="button" class="share-x" id="shareClose" aria-label="Close"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
@@ -129,8 +133,8 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="wishes.js?v=2612230050"></script>
-<script src="scene.js?v=2612230050"></script>
-<script src="app.js?v=2612230050"></script>
+<script src="wishes.js?v=2612230900"></script>
+<script src="scene.js?v=2612230900"></script>
+<script src="app.js?v=2612230900"></script>
 </body>
 </html>
