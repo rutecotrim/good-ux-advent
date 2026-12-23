@@ -38,8 +38,8 @@
     const echo = new T.FeedbackDelay({ delayTime: .26, feedback: .28, wet: .18 });
     const chorus = new T.Chorus(2.2, 3.5, .6).start();
     const out = new T.Volume(-2).toDestination();
-    // the doors shutting: one soft, low "bup" with a little room around it
-    const lp = new T.Filter(420, 'lowpass'), thud = new T.Synth({ oscillator: { type: 'sine' }, envelope: { attack: .014, decay: .16, sustain: 0, release: .1 } }); thud.volume.value = 5; thud.chain(lp, rev, out);
+    // the doors shutting: a heavy wooden door meeting its frame, built like the real thing and not from a musical note
+    const thud = new T.Player(T.ToneAudioBuffer.fromArray(doorShut(T.getContext().sampleRate))).connect(out);
     const glass = new T.PolySynth(T.FMSynth, {
       harmonicity: 3.01, modulationIndex: 1.8, oscillator: { type: 'sine' }, modulation: { type: 'sine' },
       envelope: { attack: .004, decay: 1.2, sustain: 0, release: 1.4 }, modulationEnvelope: { attack: .002, decay: .5, sustain: 0, release: .7 },
@@ -49,7 +49,6 @@
     }); choir.maxPolyphony = 8; choir.volume.value = -17; choir.chain(chorus, rev, out);
     // wake every voice once, silently, so the first real note does not compile anything
     glass.triggerAttackRelease('C6', .01, T.now(), 0); choir.triggerAttackRelease('C4', .01, T.now(), 0);
-    thud.triggerAttackRelease('G2', .01, T.now(), 0);
     nap(); return (fx = { T, glass, choir, thud });
   })()));
   // the sound engine sleeps between sounds: left running, it keeps the processor busy even in silence
@@ -69,9 +68,25 @@
     s.choir.triggerAttackRelease(chord, big ? 4.5 : 2.6, s.T.now() + .03, big ? .6 : .45);
   }
   // all the little doors shutting: ONE soft, low "bup" however many were open (no run of knocks, no extra notes)
+  // one door shutting, as samples: the panel booms at several unrelated low tones that die out at different speeds,
+  // with a muffled bump on contact and a faint latch straight after. No bright noise and no long echo, so never a bang
+  function doorShut(rate) {
+    const n = Math.round(rate * .7), d = new Float32Array(n), TAU = Math.PI * 2;
+    const modes = [[52, 1, .15], [74, .85, .12], [109, .55, .085], [163, .3, .055], [241, .16, .035], [347, .07, .022]];   // pitch, strength, fade
+    const ph = modes.map(() => 0), soft = 1 - Math.exp(-TAU * 260 / rate), tick = 1 - Math.exp(-TAU * 1500 / rate);
+    let a = 0, b = 0, c = 0, e = 0, peak = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / rate, up = 1 - Math.exp(-t / .004), noise = Math.random() * 2 - 1; let v = 0;
+      modes.forEach(([f, g, k], m) => { ph[m] += TAU * f * (1 + .14 * Math.exp(-t / .03)) / rate; v += Math.sin(ph[m]) * g * Math.exp(-t / k); });
+      a += (noise - a) * soft; b += (a - b) * soft; v += b * 5 * Math.exp(-t / .045);
+      const l = t - .055; c += (noise - c) * tick; e += (c - e) * soft; if (l > 0) v += (c - e) * .16 * (1 - Math.exp(-l / .001)) * Math.exp(-l / .009);
+      d[i] = Math.tanh(v * up * .8) * Math.min(1, (n - i) / (rate * .05)); peak = Math.max(peak, Math.abs(d[i]));
+    }
+    return d.map((x) => x / peak * .95);
+  }
   async function closeSound() {
     if (!soundOn) return; const s = await sound(); if (!s) return;
-    s.thud.triggerAttackRelease('G2', '8n', s.T.now() + .01, .7);
+    s.thud.start(s.T.now() + .01);
   }
   const chimeFor = (n) => {
     if (!soundOn) return;
