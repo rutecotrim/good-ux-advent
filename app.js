@@ -39,7 +39,7 @@
     const chorus = new T.Chorus(2.2, 3.5, .6).start();
     const out = new T.Volume(-2).toDestination();
     // the doors shutting: a heavy wooden door meeting its frame, built like the real thing and not from a musical note
-    const thud = new T.Player(T.ToneAudioBuffer.fromArray(doorShut(T.getContext().sampleRate))).connect(out);
+    const thud = new T.Player(T.ToneAudioBuffer.fromArray(doorShut(T.getContext().sampleRate))).connect(out); thud.volume.value = 1.5;
     const glass = new T.PolySynth(T.FMSynth, {
       harmonicity: 3.01, modulationIndex: 1.8, oscillator: { type: 'sine' }, modulation: { type: 'sine' },
       envelope: { attack: .004, decay: 1.2, sustain: 0, release: 1.4 }, modulationEnvelope: { attack: .002, decay: .5, sustain: 0, release: .7 },
@@ -80,7 +80,7 @@
       modes.forEach(([f, g, k], m) => { ph[m] += TAU * f * (1 + .14 * Math.exp(-t / .03)) / rate; v += Math.sin(ph[m]) * g * Math.exp(-t / k); });
       a += (noise - a) * soft; b += (a - b) * soft; v += b * 5 * Math.exp(-t / .045);
       const l = t - .055; c += (noise - c) * tick; e += (c - e) * soft; if (l > 0) v += (c - e) * .16 * (1 - Math.exp(-l / .001)) * Math.exp(-l / .009);
-      d[i] = Math.tanh(v * up * .8) * Math.min(1, (n - i) / (rate * .05)); peak = Math.max(peak, Math.abs(d[i]));
+      d[i] = Math.tanh(v * up * 2) * Math.min(1, (n - i) / (rate * .05)); peak = Math.max(peak, Math.abs(d[i]));
     }
     return d.map((x) => x / peak * .95);
   }
